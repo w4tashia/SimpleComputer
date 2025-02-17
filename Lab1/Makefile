@@ -1,23 +1,11 @@
-CC = gcc
-CFLAGS = -Wall
+all: build run
 
+build:
+	gcc -c console/test.c -o console/test.o
+	gcc console/test.o -o console/test	
 
-SRC_DIR = console
-
-SRC = $(SRC_DIR)/test.c
-
-OUT = test
-
-
-OBJ = $(SRC:.c=.o)
-
-
-$(OBJ): $(SRC)
-	$(CC) $(CFLAGS) -c $(SRC) -o $(OBJ)
-
-
-$(OUT): $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) -o $(OUT)
+run:
+	./console/test
 
 clean:
-	rm -f $(OUT) $(OBJ)
+	rm -f console/test console/test.o
