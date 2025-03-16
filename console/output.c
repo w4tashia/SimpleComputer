@@ -10,8 +10,8 @@ printCell (int address)
       int sign, command, operand;
       if (sc_commandDecode (value, &sign, &command, &operand) == 0)
         {
-          printf ("Ячейка[%03d]: %s %02d %02d\n", address,
-                  (sign ? "-" : "+"), command, operand);
+          printf ("Ячейка[%03d]: %s %02d %02d\n", address, (sign ? "-" : "+"),
+                  command, operand);
         }
       else
         {

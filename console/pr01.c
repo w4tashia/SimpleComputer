@@ -73,8 +73,8 @@ main (void)
   if (status == 0)
     {
       printf ("\nДекодирование команды из ячейки 0:\n");
-      printf ("Знак: %s, Команда: %d, Операнд: %d\n",
-              (sign ? "-" : "+"), command, operand);
+      printf ("Знак: %s, Команда: %d, Операнд: %d\n", (sign ? "-" : "+"),
+              command, operand);
     }
   else
     {
