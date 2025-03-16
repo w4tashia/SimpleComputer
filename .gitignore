@@ -1,6 +1,5 @@
 /.vscode
 pr01
 *.o
-Makefile
 .gitlab-ci.yml
 .gitignore
