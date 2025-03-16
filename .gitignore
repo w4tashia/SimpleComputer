@@ -1,5 +1,4 @@
 /.vscode
 pr01
 *.o
-.gitlab-ci.yml
 .gitignore
