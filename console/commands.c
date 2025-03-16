@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "mySimpleComputer.h"
 
 /* Кодирование команды: знак, команда и операнд */

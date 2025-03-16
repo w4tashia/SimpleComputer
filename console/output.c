@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "mySimpleComputer.h"
 
 /* Вывод содержимого ячейки памяти */

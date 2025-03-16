@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "mySimpleComputer.h"
 
 /* Глобальные переменные для аккумулятора и счётчика команд */

@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "mySimpleComputer.h"
 
 static int memory[MEM_SIZE];
