@@ -1,6 +1,6 @@
 #include "mySimpleComputer.h"
 
-/* Вывод содержимого ячейки памяти */
+
 void
 printCell (int address)
 {
@@ -10,12 +10,12 @@ printCell (int address)
       int sign, command, operand;
       if (sc_commandDecode (value, &sign, &command, &operand) == 0)
         {
-          printf ("Ячейка[%03d]: %s %02d %02d\n", address, (sign ? "-" : "+"),
+          printf ("%s %02d %02d\n", address, (sign ? "-" : "+"),
                   command, operand);
         }
       else
         {
-          printf ("Ячейка[%03d]: %d\n", address, value);
+          printf ("%d ", value);
         }
     }
   else
@@ -24,7 +24,7 @@ printCell (int address)
     }
 }
 
-/* Вывод состояния флагов */
+
 void
 printFlags (void)
 {
@@ -40,7 +40,7 @@ printFlags (void)
   printf ("%c\n", f);
 }
 
-/* Вывод команды в различных системах счисления */
+
 void
 printDecodedCommand (int value)
 {
@@ -55,14 +55,14 @@ printDecodedCommand (int value)
   printf ("\n");
 }
 
-/* Вывод значения аккумулятора */
+
 void
 printAccumulator (void)
 {
   printf ("Аккумулятор: %d\n", accumulator);
 }
 
-/* Вывод счётчика команд */
+
 void
 printCounters (void)
 {

@@ -2,7 +2,7 @@
 
 int flags = 0;
 
-/* Инициализация флагов */
+
 int
 sc_regInit (void)
 {
@@ -10,7 +10,7 @@ sc_regInit (void)
   return 0;
 }
 
-/* Установка значения флага */
+
 int
 sc_regSet (int flag, int value)
 {
@@ -26,7 +26,7 @@ sc_regSet (int flag, int value)
   return 0;
 }
 
-/* Получение значения флага */
+
 int
 sc_regGet (int flag, int *value)
 {

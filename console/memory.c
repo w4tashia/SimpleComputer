@@ -2,7 +2,7 @@
 
 static int memory[MEM_SIZE];
 
-/* Инициализация ячейки */
+
 int
 sc_memoryInit (void)
 {
@@ -13,7 +13,7 @@ sc_memoryInit (void)
   return 0;
 }
 
-/* Установка значения в ячейку памяти */
+
 int
 sc_memorySet (int address, int value)
 {
@@ -25,7 +25,7 @@ sc_memorySet (int address, int value)
   return 0;
 }
 
-/* Получение значения из ячейки памяти */
+
 int
 sc_memoryGet (int address, int *value)
 {
@@ -35,7 +35,7 @@ sc_memoryGet (int address, int *value)
   return 0;
 }
 
-/* Сохранение состояния памяти в файл */
+
 int
 sc_memorySave (const char *filename)
 {
@@ -51,7 +51,7 @@ sc_memorySave (const char *filename)
   return 0;
 }
 
-/* Загрузка состояния памяти из файла */
+
 int
 sc_memoryLoad (const char *filename)
 {

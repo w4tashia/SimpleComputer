@@ -18,6 +18,20 @@ main (void)
       else
         printf ("Ошибка установки ячейки %d\n", i);
     }
+    printf("\n");
+    printf("\n");
+    status = sc_memorySet (12, 328);
+    status = sc_memorySet (13, -324768);
+        int count = 0;
+  for (int i = 0; i < 120; i ++)
+    {
+
+      count += 1;
+        printCell (i);
+        if (count % 12 == 0){
+          printf("\n");
+        }
+    }
 
   status = sc_memorySet (-1, 123);
   printf ("Установка значения для недопустимого адреса -1, статус: %d\n",
@@ -30,7 +44,7 @@ main (void)
   printf ("\nФлаги после установки:\n");
   printFlags ();
 
-  /* Некорректные значения */
+
   status = sc_regSet (16, 1);
   printf ("Установка недопустимого флага (16), статус: %d\n", status);
 
@@ -40,7 +54,7 @@ main (void)
   else
     printf ("Ошибка установки аккумулятора\n");
 
-  /* Некорректные значения */
+
   status = sc_accumulatorSet (100000);
   printf ("Установка недопустимого значения аккумулятора, статус: %d\n",
           status);
@@ -51,23 +65,12 @@ main (void)
   else
     printf ("Ошибка установки счётчика команд\n");
 
-  /* Некорректные значения */
+
   status = sc_icounterSet (200);
   printf ("Установка недопустимого значения счётчика команд, статус: %d\n",
           status);
 
-  int encoded;
-  status = sc_commandEncode (0, 20, 10, &encoded);
-  if (status == 0)
-    {
-      printf ("\nЗакодированная команда:\n");
-      printDecodedCommand (encoded);
-    }
-  else
-    {
-      printf ("Ошибка кодирования команды\n");
-    }
-
+  
   int sign, command, operand;
   status = sc_commandDecode (0, &sign, &command, &operand);
   if (status == 0)
@@ -79,6 +82,19 @@ main (void)
   else
     {
       printf ("Ошибка декодирования команды из ячейки 0\n");
+    }
+
+
+  int encoded;
+  status = sc_commandEncode (0, 20, 10, &encoded);
+  if (status == 0)
+    {
+      printf ("\nЗакодированная команда:\n");
+      printDecodedCommand (encoded);
+    }
+  else
+    {
+      printf ("Ошибка кодирования команды\n");
     }
 
   return 0;

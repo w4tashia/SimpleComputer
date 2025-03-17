@@ -1,10 +1,10 @@
 #include "mySimpleComputer.h"
 
-/* Глобальные переменные для аккумулятора и счётчика команд */
+
 int accumulator = 0;
 int icounter = 0;
 
-/* Инициализация аккумулятора */
+
 int
 sc_accumulatorInit (void)
 {
@@ -12,7 +12,7 @@ sc_accumulatorInit (void)
   return 0;
 }
 
-/* Установка значения в аккумулятор */
+
 int
 sc_accumulatorSet (int value)
 {
@@ -22,7 +22,7 @@ sc_accumulatorSet (int value)
   return 0;
 }
 
-/* Получение значения из аккумулятора */
+
 int
 sc_accumulatorGet (int *value)
 {
@@ -32,7 +32,7 @@ sc_accumulatorGet (int *value)
   return 0;
 }
 
-/* Инициализация счётчика команд */
+
 int
 sc_icounterInit (void)
 {
@@ -40,7 +40,7 @@ sc_icounterInit (void)
   return 0;
 }
 
-/* Установка значения счётчика команд */
+
 int
 sc_icounterSet (int value)
 {
@@ -50,7 +50,7 @@ sc_icounterSet (int value)
   return 0;
 }
 
-/* Получение значения из счётчика команд */
+
 int
 sc_icounterGet (int *value)
 {

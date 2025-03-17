@@ -1,20 +1,20 @@
 #include "mySimpleComputer.h"
 
-/* Кодирование команды: знак, команда и операнд */
+
 int
 sc_commandEncode (int sign, int command, int operand, int *value)
 {
   if (value == NULL)
     return -1;
   if (command < 0 || command > 127 || operand < 0 || operand > 127)
-    return -1; /* Проверка диапазона команды и операнда */
+    return -1;
   if (sign != 0 && sign != 1)
     return -1;
   *value = (sign ? 0x8000 : 0) | (command << 7) | operand;
   return 0;
 }
 
-/* Декодирование команды: извлечение знака, команды и операнда */
+
 int
 sc_commandDecode (int value, int *sign, int *command, int *operand)
 {
@@ -28,7 +28,7 @@ sc_commandDecode (int value, int *sign, int *command, int *operand)
   return 0;
 }
 
-/* Проверка корректности команды */
+
 int
 sc_commandValidate (int command)
 {
