@@ -1,9 +1,7 @@
 #include "mySimpleComputer.h"
 
-
 int accumulator = 0;
 int icounter = 0;
-
 
 int
 sc_accumulatorInit (void)
@@ -11,7 +9,6 @@ sc_accumulatorInit (void)
   accumulator = 0;
   return 0;
 }
-
 
 int
 sc_accumulatorSet (int value)
@@ -22,7 +19,6 @@ sc_accumulatorSet (int value)
   return 0;
 }
 
-
 int
 sc_accumulatorGet (int *value)
 {
@@ -32,14 +28,12 @@ sc_accumulatorGet (int *value)
   return 0;
 }
 
-
 int
 sc_icounterInit (void)
 {
   icounter = 0;
   return 0;
 }
-
 
 int
 sc_icounterSet (int value)
@@ -49,7 +43,6 @@ sc_icounterSet (int value)
   icounter = value;
   return 0;
 }
-
 
 int
 sc_icounterGet (int *value)

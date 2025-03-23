@@ -2,7 +2,6 @@
 
 static int memory[MEM_SIZE];
 
-
 int
 sc_memoryInit (void)
 {
@@ -12,7 +11,6 @@ sc_memoryInit (void)
     }
   return 0;
 }
-
 
 int
 sc_memorySet (int address, int value)
@@ -25,7 +23,6 @@ sc_memorySet (int address, int value)
   return 0;
 }
 
-
 int
 sc_memoryGet (int address, int *value)
 {
@@ -34,7 +31,6 @@ sc_memoryGet (int address, int *value)
   *value = memory[address];
   return 0;
 }
-
 
 int
 sc_memorySave (const char *filename)
@@ -50,7 +46,6 @@ sc_memorySave (const char *filename)
     return -1;
   return 0;
 }
-
 
 int
 sc_memoryLoad (const char *filename)

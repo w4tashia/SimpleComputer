@@ -2,14 +2,12 @@
 
 int flags = 0;
 
-
 int
 sc_regInit (void)
 {
   flags = 0;
   return 0;
 }
-
 
 int
 sc_regSet (int flag, int value)
@@ -25,7 +23,6 @@ sc_regSet (int flag, int value)
     flags &= ~flag;
   return 0;
 }
-
 
 int
 sc_regGet (int flag, int *value)

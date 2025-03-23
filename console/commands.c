@@ -1,6 +1,5 @@
 #include "mySimpleComputer.h"
 
-
 int
 sc_commandEncode (int sign, int command, int operand, int *value)
 {
@@ -14,7 +13,6 @@ sc_commandEncode (int sign, int command, int operand, int *value)
   return 0;
 }
 
-
 int
 sc_commandDecode (int value, int *sign, int *command, int *operand)
 {
@@ -24,10 +22,9 @@ sc_commandDecode (int value, int *sign, int *command, int *operand)
   *command = (value >> 7) & 0x7F;
   *operand = value & 0x7F;
   if (sc_commandValidate (*command) != 0)
-    return -1;
+    return -2;
   return 0;
 }
-
 
 int
 sc_commandValidate (int command)
