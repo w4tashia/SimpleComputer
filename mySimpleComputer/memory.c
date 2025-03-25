@@ -16,14 +16,14 @@ int
 sc_memorySet (int address, int value)
 {
   if (address < 0 || address >= MEM_SIZE)
-  {
-    return -1;
-  }
+    {
+      return -1;
+    }
   else if (value < 0 || value > 0x7FFF)
-  {
-   sc_regSet(FLAG_OVERFLOW, 1);
-   return -2;
-  }
+    {
+      sc_regSet (FLAG_OVERFLOW, 1);
+      return -2;
+    }
   memory[address] = value;
   return 0;
 }

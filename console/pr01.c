@@ -11,7 +11,7 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
-  sc_memorySet(0, 32766);
+  sc_memorySet (0, 32766);
 
   // Вывод содержимого памяти
   printCells ();

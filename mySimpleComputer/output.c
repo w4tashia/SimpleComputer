@@ -92,8 +92,8 @@ printEncodedCommand (int sign, int command, int operand)
 {
   printf ("\n---------------------------------\n");
   printf ("Декодированная команда:\n");
-  printf ("Знак: %s, Команда: %02X, Операнд: %02X\n", (sign ? "-" : "+"), command,
-          operand);
+  printf ("Знак: %s, Команда: %02X, Операнд: %02X\n", (sign ? "-" : "+"),
+          command, operand);
   printf ("---------------------------------\n");
 }
 
