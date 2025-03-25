@@ -1,30 +1,23 @@
+CC = gcc
+CFLAGS = -Wall -Iinclude
+DIR = mySimpleComputer
+HEADER = include/mySimpleComputer.h
+
 all: build
 
 build: console/pr01
 
-console/pr01: console/pr01.o console/memory.o console/registers.o console/accumulator_icounter.o console/commands.o console/output.o
-	gcc console/pr01.o console/memory.o console/registers.o console/accumulator_icounter.o console/commands.o console/output.o -o console/pr01
-
-console/pr01.o: console/pr01.c
-	gcc -c console/pr01.c -o console/pr01.o
-
-console/memory.o: console/memory.c
-	gcc -c console/memory.c -o console/memory.o
-
-console/registers.o: console/registers.c
-	gcc -c console/registers.c -o console/registers.o
-
-console/accumulator_icounter.o: console/accumulator_icounter.c
-	gcc -c console/accumulator_icounter.c -o console/accumulator_icounter.o
-
-console/commands.o: console/commands.c
-	gcc -c console/commands.c -o console/commands.o
-
-console/output.o: console/output.c
-	gcc -c console/output.c -o console/output.o
-
 run: console/pr01
-	./console/pr01
+	@ ./console/pr01 
+
+libmySimpleComputer.a: $(DIR)/memory.o $(DIR)/registers.o $(DIR)/accumulator_icounter.o $(DIR)/commands.o $(DIR)/output.o
+	@ ar rcs include/libmySimpleComputer.a $(DIR)/memory.o $(DIR)/registers.o $(DIR)/accumulator_icounter.o $(DIR)/commands.o $(DIR)/output.o
+
+console/pr01: libmySimpleComputer.a console/pr01.o
+	@ $(CC) console/pr01.o -Linclude -lmySimpleComputer -o  console/pr01
+
+%.0: %.c
+	@ $(CC) $(CFLAGS) $(DIR)/%.c -o $(DIR)/%.o
 
 clean:
-	rm -f console/pr01 console/pr01.o console/memory.o console/registers.o console/accumulator_icounter.o console/commands.o console/output.o
+	@ rm -f inlcude/libmySimpleComputer.a console/pr01 console/pr01.o $(DIR)/memory.o $(DIR)/registers.o $(DIR)/accumulator_icounter.o $(DIR)/commands.o $(DIR)/output.o 

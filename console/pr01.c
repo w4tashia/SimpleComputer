@@ -3,7 +3,7 @@
 int
 main (void)
 {
-  int status, value;
+  int status;
 
   // Инициализация подсистем SimpleComputer
   sc_memoryInit ();
@@ -11,16 +11,13 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
+  sc_memorySet(0, 32766);
+
   // Вывод содержимого памяти
   printCells ();
 
   // Установка флагов (FLAG_IGNORE должен быть определён как FLAG_IGNORE_CLOCK
   // или подобное)
-  sc_regSet (FLAG_OVERFLOW, 1);
-  sc_regSet (FLAG_DIVZERO, 0);
-  sc_regSet (FLAG_OUTMEMORY, 1);
-  sc_regSet (FLAG_INVALIDCMD, 0);
-  sc_regSet (FLAG_IGNORE, 0);
 
   printFlags ();
 

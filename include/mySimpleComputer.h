@@ -36,7 +36,9 @@ int sc_commandDecode (int value, int *sign, int *command, int *operand);
 int sc_commandValidate (int command);
 
 void printCell (int address);
+void printCells (void);
 void printFlags (void);
+void printEncodedCommand (int value, int command, int operand);
 void printDecodedCommand (int value);
 void printAccumulator (void);
 void printCounters (void);

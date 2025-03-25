@@ -1,4 +1,7 @@
+*
+!/**/
+!*.*
 /.vscode
-pr01
 *.o
+*.a
 .gitignore

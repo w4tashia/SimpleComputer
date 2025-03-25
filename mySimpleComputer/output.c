@@ -9,7 +9,7 @@ printCell (int address)
       int sign, command, operand;
       if (sc_commandDecode (value, &sign, &command, &operand) == 0)
         {
-          printf ("%s %02d %02d\n", address, (sign ? "-" : "+"), command,
+          printf ("%03d %c %02d %02d\n", address, (sign ? '-' : '+'), command,
                   operand);
         }
       else
@@ -56,15 +56,15 @@ printFlags (void)
   printf ("--------------------------\n");
   int f;
   printf ("Регистр флагов: ");
-  f = (flags & FLAG_OVERFLOW) ? 'O' : '_';
+  f = (flags & FLAG_OVERFLOW) ? 'P' : '_';
   printf ("%c ", f);
-  f = (flags & FLAG_DIVZERO) ? 'Z' : '_';
+  f = (flags & FLAG_DIVZERO) ? '0' : '_';
   printf ("%c ", f);
   f = (flags & FLAG_OUTMEMORY) ? 'M' : '_';
   printf ("%c ", f);
-  f = (flags & FLAG_INVALIDCMD) ? 'C' : '_';
+  f = (flags & FLAG_INVALIDCMD) ? 'E' : '_';
   printf ("%c ", f);
-  f = (flags & FLAG_IGNORE) ? 'I' : '_';
+  f = (flags & FLAG_IGNORE) ? 'T' : '_';
   printf ("%c\n", f);
   printf ("--------------------------\n");
   printf ("\n");
@@ -92,7 +92,7 @@ printEncodedCommand (int sign, int command, int operand)
 {
   printf ("\n---------------------------------\n");
   printf ("Декодированная команда:\n");
-  printf ("Знак: %s, Команда: %d, Операнд: %d\n", (sign ? "-" : "+"), command,
+  printf ("Знак: %s, Команда: %02X, Операнд: %02X\n", (sign ? "-" : "+"), command,
           operand);
   printf ("---------------------------------\n");
 }
