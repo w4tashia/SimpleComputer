@@ -62,9 +62,9 @@ printFlags (void)
   printf ("%c ", f);
   f = (flags & FLAG_OUTMEMORY) ? 'M' : '_';
   printf ("%c ", f);
-  f = (flags & FLAG_INVALIDCMD) ? 'E' : '_';
+  f = (flags & FLAG_INVALIDCMD) ? 'T' : '_';
   printf ("%c ", f);
-  f = (flags & FLAG_IGNORE) ? 'T' : '_';
+  f = (flags & FLAG_IGNORE) ? 'E' : '_';
   printf ("%c\n", f);
   printf ("--------------------------\n");
   printf ("\n");

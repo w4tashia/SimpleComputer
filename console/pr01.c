@@ -5,30 +5,33 @@ main (void)
 {
   int status;
 
-  // Инициализация подсистем SimpleComputer
   sc_memoryInit ();
   sc_accumulatorInit ();
   sc_icounterInit ();
   sc_regInit ();
 
   sc_memorySet (0, 32766);
-
-  // Вывод содержимого памяти
+  sc_memorySet (1, 1245);
+  sc_memorySet (2, 424);
+  sc_memorySet (3, 1);
+  sc_memorySet (4, 555);
+  sc_memorySet (5, 1488);
+  sc_memorySet (6, 12);
+  sc_memorySet (7, 444);
+  sc_memorySet (8, 666);
+  sc_memorySet (9, 1111);
+  sc_memorySet (9, 32768);
+  
   printCells ();
-
-  // Установка флагов (FLAG_IGNORE должен быть определён как FLAG_IGNORE_CLOCK
-  // или подобное)
 
   printFlags ();
 
-  // Установка и вывод аккумулятора
   status = sc_accumulatorSet (100);
   if (status == 0)
     printAccumulator ();
   else
     printf ("Ошибка установки аккумулятора\n");
 
-  // Установка и вывод счётчика команд
   status = sc_icounterSet (50);
   if (status == 0)
     printCounters ();
