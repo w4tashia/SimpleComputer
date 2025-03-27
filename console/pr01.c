@@ -15,13 +15,13 @@ main (void)
   sc_memorySet (2, 424);
   sc_memorySet (3, 1);
   sc_memorySet (4, 555);
-  sc_memorySet (5, 1488);
+  sc_memorySet (5, -1488);
   sc_memorySet (6, 12);
   sc_memorySet (7, 444);
   sc_memorySet (8, 666);
   sc_memorySet (9, 1111);
   sc_memorySet (9, 32768);
-  
+
   printCells ();
 
   printFlags ();
