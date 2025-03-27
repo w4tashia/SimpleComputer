@@ -12,25 +12,29 @@ sc_memoryInit (void)
   return 0;
 }
 
-int sc_memorySet(int address, int value) {
-  if (address < 0 || address >= MEM_SIZE) {
-      sc_regSet(FLAG_OUTMEMORY, 1);
+int
+sc_memorySet (int address, int value)
+{
+  if (address < 0 || address >= MEM_SIZE)
+    {
+      sc_regSet (FLAG_OUTMEMORY, 1);
       return -1;
-  }
+    }
 
-  if (value < -16384 || value > 16383) {
-      sc_regSet(FLAG_OVERFLOW, 1);
+  if (value < -16384 || value > 16383)
+    {
+      sc_regSet (FLAG_OVERFLOW, 1);
       return -1;
-  }
+    }
 
-  if (value < 0) {
+  if (value < 0)
+    {
       value = (1 << 15) + value;
-  }
+    }
 
   memory[address] = value;
   return 0;
 }
-
 
 int
 sc_memoryGet (int address, int *value)
