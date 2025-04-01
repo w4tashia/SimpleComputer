@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Iinclude
+CFLAGS = -Wall -I$(CURDIR)/include
 DIR_SC = mySimpleComputer
 DIR_MT = myTerm
 HEADER_SC = include/mySimpleComputer.h
@@ -16,26 +16,25 @@ all: build
 build: console/pr01
 
 run: console/pr01
-	@ ./console/pr01 
+	@./console/pr01 
 
 libmySimpleComputer.a: $(OBJ_SC)
-	@ ar rcs include/libmySimpleComputer.a $^
+	@ar rcs include/libmySimpleComputer.a $^
 
-# libmyTerm.a: $(OBJ_MT)   libmyTerm.a
-#   @ ar rcs include/libmyTerm.a $^  -lmyTerm
+libmyTerm.a: $(OBJ_MT)
+	@ar rcs include/libmyTerm.a $^
 
-console/pr01: libmySimpleComputer.a console/pr01.o
-	@ $(CC) console/pr01.o -Linclude -lmySimpleComputer -o console/pr01
+console/pr01: libmySimpleComputer.a libmyTerm.a console/pr01.o
+	@$(CC) console/pr01.o -Linclude -lmySimpleComputer -lmyTerm -o console/pr01
 
 $(DIR_SC)/%.o: $(DIR_SC)/%.c
-	@ $(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 $(DIR_MT)/%.o: $(DIR_MT)/%.c
-	@ $(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 console/%.o: console/%.c
-	@ $(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	@ rm -f include/libmySimpleComputer.a console/pr01 console/pr01.o $(OBJ_SC) $(OBJ_MT)
-# include/libmyTerm.a
+	@rm -f include/libmySimpleComputer.a include/libmyTerm.a console/pr01 console/pr01.o $(OBJ_SC) $(OBJ_MT)
