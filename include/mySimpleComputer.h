@@ -15,7 +15,6 @@ extern int flags;
 extern int accumulator;
 extern int icounter;
 
-// Для логирования изменений памяти:
 typedef struct {
     int address;
     int value;
@@ -23,7 +22,6 @@ typedef struct {
 
 #define MOD_BUFFER_SIZE 5
 
-// Объявляем переменные, определённые в реализации (например, в modifications.c)
 extern Modification modArr[MOD_BUFFER_SIZE];
 extern int modCount;
 extern int modIndex;
@@ -33,23 +31,18 @@ int sc_memorySet(int address, int value);
 int sc_memoryGet(int address, int *value);
 int sc_memorySave(const char *filename);
 int sc_memoryLoad(const char *filename);
-
 int sc_regInit(void);
 int sc_regSet(int flag, int value);
 int sc_regGet(int flag, int *value);
-
 int sc_accumulatorInit(void);
 int sc_accumulatorSet(int value);
 int sc_accumulatorGet(int *value);
 int sc_icounterInit(void);
 int sc_icounterSet(int value);
 int sc_icounterGet(int *value);
-
 int sc_commandEncode(int sign, int command, int operand, int *value);
 int sc_commandDecode(int value, int *sign, int *command, int *operand);
 int sc_commandValidate(int command);
-
-// Функции интерфейса
 void drawBox(int startX, int startY, int width, int height, const char *title);
 void printCell(int address, enum colors fg, enum colors bg);
 void printCells(void);
@@ -63,11 +56,13 @@ void printTerm(int address, int input);
 void printCommand(void);
 void printEditableCell(void);
 void printInputOutput(void);
-void printSelectedCell(int cellIndex);
 void printInstructionCounter(void);
-
-// Новые функции для логирования изменений
+void processKeyInput(void);
+int mt_getch(void);
 int my_sc_memorySet(int address, int value);
 void remembercells(void);
+void printSelectedCell(void);
+void checkOutputIsTerminal();
+void checkTerminalSize();
 
 #endif /* MYSIMPLECOMPUTER_H */

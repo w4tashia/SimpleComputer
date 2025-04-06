@@ -13,18 +13,20 @@ sc_memoryInit (void)
 }
 
 int sc_memorySet(int address, int value) {
+  // Теперь диапазон: от -32768 до 32767 (16-битное представление)
   if (address < 0 || address >= MEM_SIZE) {
       sc_regSet(FLAG_OUTMEMORY, 1);
       return -1;
   }
 
-  if (value < -16384 || value > 16383) {
+  if (value < -32768 || value > 32767) {
       sc_regSet(FLAG_OVERFLOW, 1);
       return -1;
   }
 
+  // Если значение отрицательное, преобразуем его в дополнительный код (16 бит)
   if (value < 0) {
-      value = (1 << 15) + value;
+      value = (1 << 16) + value;  // например, для -1488: 65536 - 1488 = 64048 (0xFA30)
   }
 
   memory[address] = value;
