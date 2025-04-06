@@ -20,9 +20,9 @@ int main(void) {
     sc_regInit();
 
     sc_memorySet(0, 32766);
-    sc_memorySet(1, 1245);
-    sc_memorySet(2, 424);
-    sc_memorySet(3, 1);
+    sc_memorySet(1, -1488);
+    sc_memorySet(2, -12121);
+    sc_memorySet(3, -1);
     sc_memorySet(4, 555);
     sc_memorySet(5, 1488);
     sc_memorySet(6, 12);

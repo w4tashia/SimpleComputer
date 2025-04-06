@@ -83,6 +83,8 @@ void printCell(int address, enum colors fg, enum colors bg) {
     mt_setdefaultcolor();
 }
 
+
+
 void printCells(void) {
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 13; j++) {
@@ -149,7 +151,7 @@ void printEditableCell(void) {
     int width = 75, height = 3;
 
     drawBox(startX, startY, width, height, "Редактируемая ячейка (формат)");
-    
+
     int value;
     if (sc_memoryGet(currentCellIndex, &value) == -1) {
         mt_gotoXY(startX + 1, startY + 2);
@@ -158,9 +160,11 @@ void printEditableCell(void) {
         mt_setdefaultcolor();
         return;
     }
+
     mt_gotoXY(startX + 1, startY + 2);
     printf(" dec: %+d ", value);
 }
+
 
 void printFlags(void) {
     int startX = 1, startY = 108;
@@ -268,21 +272,40 @@ void printSelectedCell(void) {
     }
 
     mt_gotoXY(startX + 1, startY + 2);
-    int signed_val = (value & 0x8000) ? (value - 65536) : value;
+    int signed_val;
+
+    if (value > 30000) {
+        signed_val = value - (1 << 16);  // Если старший бит равен 1 (отрицательное число)
+    } else {
+        signed_val = value;  // Если старший бит равен 0 (положительное число)
+    }
+
     char sign = (signed_val < 0) ? '-' : '+';
     int abs_val = (signed_val < 0) ? -signed_val : signed_val;
 
+    unsigned int extra;
+    // Для положительных чисел используем прямой код, для отрицательных – дополнительный код:
+    if (signed_val < 0) {
+        extra = 32768 - abs_val;
+    } else {
+        extra = abs_val;
+    }
+
+    // Вывод десятичного представления (с знаком)
     printf(" dec: %+d  ", signed_val);
     printf(" |  ");
-    printf("hex: %c%04X ", sign, abs_val);
+    // Вывод остальных систем счисления – знак и значение в виде дополнительного кода для отрицательных
+    printf("hex: %c%04X ", sign, extra);
     printf(" |  ");
-    printf("oct: %c%06o ", sign, abs_val);
+    printf("oct: %c%06o ", sign, extra);
     printf(" |  ");
     printf("bin: %c", sign);
+    // Вывод двоичного представления (15 бит)
     for (int i = 14; i >= 0; i--) {
-        printf("%d", (abs_val >> i) & 1);
+        printf("%d", (extra >> i) & 1);
     }
 }
+
 
 
 
