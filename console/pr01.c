@@ -19,12 +19,13 @@ int main(void) {
     sc_icounterInit();
     sc_regInit();
 
-    sc_memorySet(0, 32766);
-    sc_memorySet(1, -1488);
-    sc_memorySet(2, -12121);
-    sc_memorySet(3, -1);
+    sc_memorySet(0, -1);
+    sc_memorySet(20, 32766);
+    sc_memorySet(1, 1488);
+    sc_memorySet(2, 12121);
+    sc_memorySet(3, 1);
     sc_memorySet(4, 555);
-    sc_memorySet(5, 1488);
+    sc_memorySet(5, 118);
     sc_memorySet(6, 12);
     sc_memorySet(7, 444);
     sc_memorySet(8, 666);

@@ -70,11 +70,20 @@ void printCell(int address, enum colors fg, enum colors bg) {
 
     int value;
     if (sc_memoryGet(address, &value) == 0) {
-        char sign = (value & 0x8000) ? '-' : '+';
-        
-        if (sign == '-') {
-            value = -(32768 - value);
-        }
+    int is_negative = (value & 0x4000);
+    int signed_val;
+    unsigned int display_value;
+    
+    if (is_negative) {
+
+        display_value = (~value) & 0x7FFF;
+        signed_val = -(0x3FFF - (value & 0x3FFF));
+    } else {
+        display_value = value;
+        signed_val = value;
+    }
+
+    char sign = is_negative ? '-' : '+';
 
         printf("%c%04X ", sign, value & 0x7FFF);
     } else {
@@ -195,7 +204,7 @@ void printAccumulator(void) {
 
     mt_gotoXY(startX + 1, startY + 2);
 
-    printf ("Аккумулятор: %d\n", accumulator);
+    printf ("%d\n", accumulator);
 }
 
 void printCommand(void) {
@@ -262,50 +271,52 @@ void printSelectedCell(void) {
 
     drawBox(startX, startY, width, height, "Выбранная ячейка");
 
-    int value;
-    if (sc_memoryGet(currentCellIndex, &value) == -1) {
+    // Получаем значение (гарантированно 15 бит)
+    unsigned int value;
+    if (sc_memoryGet(currentCellIndex, (int*)&value) == -1) {
         mt_gotoXY(startX + 1, startY + 2);
         mt_setfgcolor(RED);
         printf("Ошибка чтения ячейки");
         mt_setdefaultcolor();
         return;
     }
+    value &= 0x7FFF; // Жёсткая маска 15 бит
 
     mt_gotoXY(startX + 1, startY + 2);
+
+    // Определяем знак и значение
+    int is_negative = (value & 0x4000);
     int signed_val;
-
-    if (value > 30000) {
-        signed_val = value - (1 << 16);  // Если старший бит равен 1 (отрицательное число)
+    unsigned int display_value;
+    
+    if (is_negative) {
+        // Для отрицательных чисел:
+        // 1. Дополнительный код -> обратный код (инвертируем биты, кроме знакового)
+        display_value = (~value) & 0x7FFF;
+        // 2. Преобразуем в десятичное
+        signed_val = -(0x3FFF - (value & 0x3FFF));
     } else {
-        signed_val = value;  // Если старший бит равен 0 (положительное число)
+        // Для положительных чисел оставляем как есть
+        display_value = value;
+        signed_val = value;
     }
 
-    char sign = (signed_val < 0) ? '-' : '+';
-    int abs_val = (signed_val < 0) ? -signed_val : signed_val;
+    char sign = is_negative ? '-' : '+';
 
-    unsigned int extra;
-    // Для положительных чисел используем прямой код, для отрицательных – дополнительный код:
-    if (signed_val < 0) {
-        extra = 32768 - abs_val;
-    } else {
-        extra = abs_val;
-    }
+    // Вывод всех представлений
+    printf(" dec: %+d  ", (signed_val));
+    printf(" |  ");
+    printf("hex: %c%04X ", sign, value & 0x7FFF);
+    printf(" |  ");
+    printf("oct: %c%06o ", sign, value & 0x7FFF);
+    printf(" |  ");
+    printf("bin: ");
 
-    // Вывод десятичного представления (с знаком)
-    printf(" dec: %+d  ", signed_val);
-    printf(" |  ");
-    // Вывод остальных систем счисления – знак и значение в виде дополнительного кода для отрицательных
-    printf("hex: %c%04X ", sign, extra);
-    printf(" |  ");
-    printf("oct: %c%06o ", sign, extra);
-    printf(" |  ");
-    printf("bin: %c", sign);
-    // Вывод двоичного представления (15 бит)
+    // Выводим ровно 15 бит
     for (int i = 14; i >= 0; i--) {
-        printf("%d", (extra >> i) & 1);
+        printf("%d", (display_value >> i) & 1);
     }
 }
-
 
 
 
@@ -334,15 +345,31 @@ void remembercells(void) {
     int oldest = (modCount == MOD_BUFFER_SIZE) ? modIndex : 0;
     for (int i = 0; i < modCount; i++) {
         int idx = (oldest + i) % MOD_BUFFER_SIZE;
+        int addr = modArr[idx].address;
         int value = modArr[idx].value;
-        char sign = (value & 0x8000) ? '-' : '+';
-        
-        if (sign == '-') {
-            value = -(32768 - value);
-        }
 
-        printf("%c%04X ", sign, value & 0x7FFF);       
+        int is_negative = (value & 0x4000);
+    int signed_val;
+    unsigned int display_value;
+    
+    if (is_negative) {
+        // Для отрицательных чисел:
+        // 1. Дополнительный код -> обратный код (инвертируем биты, кроме знакового)
+        display_value = (~value) & 0x7FFF;
+        // 2. Преобразуем в десятичное
+        signed_val = -(0x3FFF - (value & 0x3FFF));
+    } else {
+        // Для положительных чисел оставляем как есть
+        display_value = value;
+        signed_val = value;
+    }
+
+    char sign = is_negative ? '-' : '+';
+
+
+        printf("%02d> %c%04X", addr, sign, value);
         mt_gotoXY(startX + 2 + i, startY + 2);
+
     }
 }
 

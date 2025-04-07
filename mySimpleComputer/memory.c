@@ -16,16 +16,16 @@ int sc_memorySet(int address, int value) {
         return -1;
     }
 
-    if (value < -16384 || value > 16383) {  // Убедимся, что значение в пределах 16 бит
+    if (value < -16384 || value > 16383) {
         sc_regSet(FLAG_OVERFLOW, 1);
         return -1;
     }
 
     if (value < 0) {
-        value = (1 << 16) + value;  // Храним как дополнительный код
+        value = (1 << 15) + value;
     }
 
-    memory[address] = value;  // Сохраняем в памяти
+    memory[address] = value;
 
     modArr[modIndex].address = address;
     modArr[modIndex].value = value;
@@ -45,7 +45,7 @@ int sc_memoryGet(int address, int *value) {
     
     // Если число больше 0x7FFF, преобразуем его в отрицательное
     if (*value > 0x7FFF) {
-        *value -= (1 << 16);  // Преобразуем в отрицательное число
+        *value -= (1 << 15);  // Преобразуем в отрицательное число
     }
     
     return 0;
