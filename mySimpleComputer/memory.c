@@ -43,9 +43,8 @@ int sc_memoryGet(int address, int *value) {
     
     *value = memory[address];
     
-    // Если число больше 0x7FFF, преобразуем его в отрицательное
     if (*value > 0x7FFF) {
-        *value -= (1 << 15);  // Преобразуем в отрицательное число
+        *value -= (1 << 15);
     }
     
     return 0;

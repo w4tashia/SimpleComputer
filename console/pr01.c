@@ -31,47 +31,50 @@ int main(void) {
     sc_memorySet(8, 666);
     sc_memorySet(9, -1488);
 
-    printMemory();
-
-    printFlags();
-
-    if (sc_accumulatorSet(100) == 0)
-        printAccumulator();
-    else
-        printf("Ошибка установки аккумулятора\n");
-
-    if (sc_icounterSet(50) == 0)
-        printCounters();
-    else
-        printf("Ошибка установки счётчика команд\n");
 
     int encoded;
     int sign = 0, command = 0, operand = 0;
 
-    if (sc_commandEncode(0, 20, 10, &encoded) == 0)
-        printDecodedCommand(encoded);
-    else
-        printf("Ошибка кодирования команды, статус: %d\n", encoded);
+    // sc_commandEncode(0, 20, 10, &encoded);
+    // printDecodedCommand(encoded);
 
-    if (sc_commandDecode(encoded, &sign, &command, &operand) == 0)
-        printEncodedCommand(sign, command, operand);
-    else if (sc_commandDecode(encoded, &sign, &command, &operand) == -2)
-        printf("Декодирование: неверная команда. Знак: %s, Код: %d\n", (sign ? "-" : "+"), encoded);
-    else
-        printf("Ошибка декодирования команды\n");
+    // if (sc_commandEncode(0, 20, 10, &encoded) == 0)
+    //     printDecodedCommand(encoded);
+    // else
+    //     printf("Ошибка кодирования команды, статус: %d\n", encoded);
 
-    remembercells();
+    // if (sc_commandDecode(encoded, &sign, &command, &operand) == 0)
+        // printEncodedCommand(sign, command, operand);
+    // else if (sc_commandDecode(encoded, &sign, &command, &operand) == -2)
+    //     printf("Декодирование: неверная команда. Знак: %s, Код: %d\n", (sign ? "-" : "+"), encoded);
+    // else
+    //     printf("Ошибка декодирования команды\n");
+
+    
 
     while (1) {
         processKeyInput();
 
         printMemory();
-        printSelectedCell();
-        printEditableCell();
+        printFlags();
+        printDecodedCommand();
+        remembercells();
 
-        usleep(100000);
+
+        if (sc_accumulatorSet(100) == 0)
+            printAccumulator();
+        else
+            printf("Ошибка установки аккумулятора\n");
+
+        printEncodedCommand();
+
+        printCounters();
+
+        // printEditableCell();
+
+        usleep(1);
+        
     }
-
 
     mt_setdefaultcolor();
     mt_gotoXY(30, 1);

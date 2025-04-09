@@ -26,6 +26,9 @@ extern Modification modArr[MOD_BUFFER_SIZE];
 extern int modCount;
 extern int modIndex;
 
+
+
+
 int sc_memoryInit(void);
 int sc_memorySet(int address, int value);
 int sc_memoryGet(int address, int *value);
@@ -40,29 +43,25 @@ int sc_accumulatorGet(int *value);
 int sc_icounterInit(void);
 int sc_icounterSet(int value);
 int sc_icounterGet(int *value);
-int sc_commandEncode(int sign, int command, int operand, int *value);
-int sc_commandDecode(int value, int *sign, int *command, int *operand);
-int sc_commandValidate(int command);
+
+int mt_getch(void);
 void drawBox(int startX, int startY, int width, int height, const char *title);
 void printCell(int address, enum colors fg, enum colors bg);
 void printCells(void);
 void printMemory(void);
-void printFlags(void);
-void printDecodedCommand(int value);
-void printEncodedCommand(int sign, int command, int operand);
-void printAccumulator(void);
 void printCounters(void);
-void printTerm(int address, int input);
-void printCommand(void);
+int fromTwosComplement15(int raw);
+void printDecodedCommand(void);
+void printEncodedCommand(void);
 void printEditableCell(void);
-void printInputOutput(void);
-void printInstructionCounter(void);
-void processKeyInput(void);
-int mt_getch(void);
-int my_sc_memorySet(int address, int value);
+void printFlags(void);
+
+void printAccumulator(void);
+
 void remembercells(void);
-void printSelectedCell(void);
+
 void checkOutputIsTerminal();
 void checkTerminalSize();
+void processKeyInput();
 
 #endif /* MYSIMPLECOMPUTER_H */
