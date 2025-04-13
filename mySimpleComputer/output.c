@@ -220,8 +220,8 @@ void printEditableCell(void) {
         operand = 0;
     }
 
-    int addr_high = currentCellIndex / 10;
-    int addr_low  = currentCellIndex % 10;
+    // int addr_high = currentCellIndex / 10;
+    // int addr_low  = currentCellIndex % 10;
 
     int sign_index;
     switch (sign) {
