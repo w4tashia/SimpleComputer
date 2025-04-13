@@ -5,11 +5,11 @@
 #include "myTerm.h"
 
 #define MEM_SIZE 128
-#define FLAG_OVERFLOW 1
-#define FLAG_DIVZERO 2
-#define FLAG_OUTMEMORY 4
-#define FLAG_INVALIDCMD 8
-#define FLAG_IGNORE 16
+#define P 1
+#define O 2
+#define M 4
+#define T 8
+#define E 16
 
 extern int flags;
 extern int accumulator;
@@ -55,6 +55,9 @@ void printDecodedCommand(void);
 void printEncodedCommand(void);
 void printEditableCell(void);
 void printFlags(void);
+int sc_commandValidate(int command);
+int sc_commandDecode(int value, int *command, int *operand);
+int sc_commandEncode(int command, int operand, int *value);
 
 void printAccumulator(void);
 

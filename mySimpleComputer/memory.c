@@ -12,12 +12,12 @@ int sc_memoryInit(void) {
 
 int sc_memorySet(int address, int value) {
     if (address < 0 || address >= MEM_SIZE) {
-        sc_regSet(FLAG_OUTMEMORY, 1);
+        sc_regSet(M, 1);
         return -1;
     }
 
     if (value < -16384 || value > 16383) {
-        sc_regSet(FLAG_OVERFLOW, 1);
+        sc_regSet(P, 1);
         return -1;
     }
 

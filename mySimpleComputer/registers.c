@@ -12,8 +12,8 @@ sc_regInit (void)
 int
 sc_regSet (int flag, int value)
 {
-  if (flag != FLAG_OVERFLOW && flag != FLAG_DIVZERO && flag != FLAG_OUTMEMORY
-      && flag != FLAG_INVALIDCMD)
+  if (flag != P && flag != O && flag != M
+      && flag != E)
     return -1;
   if (value != 0 && value != 1)
     return -1;
@@ -29,8 +29,8 @@ sc_regGet (int flag, int *value)
 {
   if (value == NULL)
     return -1;
-  if (flag != FLAG_OVERFLOW && flag != FLAG_DIVZERO && flag != FLAG_OUTMEMORY
-      && flag != FLAG_INVALIDCMD)
+  if (flag != P && flag != O && flag != M
+      && flag != E)
     return -1;
   *value = (flags & flag) ? 1 : 0;
   return 0;

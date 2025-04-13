@@ -20,7 +20,7 @@ int main(void) {
     sc_regInit();
 
     sc_memorySet(0, -1);
-    sc_memorySet(20, 32766);
+    sc_memorySet(20, 322766);
     sc_memorySet(1, 1488);
     sc_memorySet(2, 12121);
     sc_memorySet(3, 1);
@@ -28,28 +28,8 @@ int main(void) {
     sc_memorySet(5, 118);
     sc_memorySet(6, 12);
     sc_memorySet(7, 444);
-    sc_memorySet(8, 666);
+    sc_memorySet(811, 666);
     sc_memorySet(9, -1488);
-
-
-    int encoded;
-    int sign = 0, command = 0, operand = 0;
-
-    // sc_commandEncode(0, 20, 10, &encoded);
-    // printDecodedCommand(encoded);
-
-    // if (sc_commandEncode(0, 20, 10, &encoded) == 0)
-    //     printDecodedCommand(encoded);
-    // else
-    //     printf("Ошибка кодирования команды, статус: %d\n", encoded);
-
-    // if (sc_commandDecode(encoded, &sign, &command, &operand) == 0)
-        // printEncodedCommand(sign, command, operand);
-    // else if (sc_commandDecode(encoded, &sign, &command, &operand) == -2)
-    //     printf("Декодирование: неверная команда. Знак: %s, Код: %d\n", (sign ? "-" : "+"), encoded);
-    // else
-    //     printf("Ошибка декодирования команды\n");
-
     
 
     while (1) {
@@ -70,7 +50,7 @@ int main(void) {
 
         printCounters();
 
-        // printEditableCell();
+        printEditableCell();
 
         usleep(1);
         

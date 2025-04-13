@@ -1,4 +1,5 @@
 #include "mySimpleComputer.h"
+#include "../myBigChars/myBigChars.h"
 #include "myTerm.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,77 +33,44 @@ int mt_getch(void) {
 }
 
 
-void drawBox(int startX, int startY, int width, int height, const char *title) {
-    int i;
-
-    mt_gotoXY(startX, startY);
-    printf("+");
-    for(i = 0; i < width - 2; i++)
-        printf("-");
-    printf("+");
-
-    if (title && strlen(title) > 0) {
-        int titleLen = strlen(title);
-        int titlePos = startY + (width - titleLen) / 2;
-        mt_gotoXY(startX, titlePos);
-        printf("%s", title);
-    }
-
-    for(i = 1; i < height - 1; i++) {
-        mt_gotoXY(startX + i, startY);
-        printf("|");
-        mt_gotoXY(startX + i, startY + width - 1);
-        printf("|");
-    }
-
-    mt_gotoXY(startX + height - 1, startY);
-    printf("+");
-    for(i = 0; i < width - 2; i++)
-        printf("-");
-    printf("+");
-}
-
-
 void printCell(int address, enum colors fg, enum colors bg) {
     int rowOffset = 3 + (address / 10);
     int colOffset = 2 + (address % 10) * 6;
 
     mt_gotoXY(rowOffset, colOffset);
+    
     mt_setfgcolor(fg);
     mt_setbgcolor(bg);
 
     int value;
     if (sc_memoryGet(address, &value) == 0) {
-    int is_negative = (value & 0x4000);
-    int signed_val;
-    unsigned int display_value;
-    
-    if (is_negative) {
+        int is_negative = (value & 0x4000);
+        char sign = is_negative ? '-' : '+';
 
-        display_value = (~value) & 0x7FFF;
-        signed_val = -(0x3FFF - (value & 0x3FFF));
+        int raw = value & 0x3FFF;
+
+        int command = (raw >> 7) & 0x7F;
+        int operand = raw & 0x7F;
+
+        printf("%c%02X%02X", sign, command, operand);
     } else {
-        display_value = value;
-        signed_val = value;
+        mt_setbgcolor(BLACK);
+        printf("     ");
     }
 
-    char sign = is_negative ? '-' : '+';
-
-        printf("%c%04X ", sign, value & 0x7FFF);
-    } else {
-        printf(" ");
-    }
     mt_setdefaultcolor();
 }
+
+
 
 void printCells(void) {
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 13; j++) {
             int address = i * 13 + j;
             if (address == currentCellIndex) {
-                printCell(address, YELLOW, BLUE);
+                printCell(address, YELLOW, BLACK);
             } else {
-                printCell(address, DEFAULT, DEFAULT);
+                printCell(address, DEFAULT, BLACK);
             }
         }
     }
@@ -112,45 +80,37 @@ void printMemory(void) {
     int startX = 1, startY = 1;
     int width = 75, height = 17;
 
-    drawBox(startX, startY, width, height, "Оперативная память");
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Оперативная память", WHITE, BLACK);
 
     printCells();
 }
 
-
-// void printCounters(void) {
-//     int startX = 4, startY = 80;
-//     int width = 24, height = 3;
-
-//     drawBox(startX, startY, width, height, "Счетчик Команд");
-
-//     int ic;
-//     if (sc_icounterGet(&ic) == 0) {
-//         mt_gotoXY(startX + 1, startY + 2);
-//         printf("Т: 00");
-//         mt_gotoXY(startX + 1, startY + 8);
-//         printf("IC: +%04X", ic);
-//     }
-// }
-
 void printCounters(void) {
-    int startX = 4, startY = 80;
+    int startX = 4, startY = 76;
     int width = 24, height = 3;
 
-    drawBox(startX, startY, width, height, "Счетчик Команд");
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Счетчик Команд", WHITE, BLACK);
+    
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
+
+    sc_icounterSet(currentCellIndex);
+
 
     int ic;
     if (sc_icounterGet(&ic) == 0) {
-        mt_gotoXY(startX + 1, startY + 4);
-        printf("Т: %03d ", ic); // Десятичное значение
-        printf("IC: +%04X", ic);                  // HEX значение
+        mt_gotoXY(startX + 1, startY + 8);
+        printf("IC: +%04X", ic);
+        
     } else {
-        mt_gotoXY(startX + 1, startY + 2);
+        mt_gotoXY(startX + 1, startY + 8);
         mt_setfgcolor(RED);
         printf("Ошибка IC");
-        mt_setdefaultcolor();
     }
+
+    mt_setdefaultcolor();
 }
+
 
 
 int fromTwosComplement15(int raw) {
@@ -166,7 +126,10 @@ void printDecodedCommand(void) {
     int startX = 18, startY = 1;
     int width = 75, height = 3;
 
-    drawBox(startX, startY, width, height, "Выбранная ячейка");
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Редактируемая ячейка (формат)", WHITE, BLACK);
+
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
 
     int raw = 0;
     if (sc_memoryGet(currentCellIndex, &raw) == -1) {
@@ -180,7 +143,6 @@ void printDecodedCommand(void) {
     raw &= 0x7FFF;
 
     int signed_val = fromTwosComplement15(raw);
-    char sign = (signed_val < 0) ? '-' : '+';
 
     mt_gotoXY(startX + 1, startY + 2);
 
@@ -202,14 +164,17 @@ void printDecodedCommand(void) {
 }
 
 void printEncodedCommand(void) {
-    int startX = 4, startY = 108;
-    int width = 20, height = 3;
+    int startX = 4, startY = 100;
+    int width = 24, height = 3;
 
-    drawBox(startX, startY, width, height, "Команда");
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Команда", WHITE, BLACK);
+    
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
 
     int value;
     if (sc_memoryGet(currentCellIndex, &value) == -1) {
-        mt_gotoXY(startX + 1, startY + 2);
+        mt_gotoXY(startX + 1, startY + 4);
         mt_setfgcolor(RED);
         printf("  Ошибка чтения");
         mt_setdefaultcolor();
@@ -220,7 +185,7 @@ void printEncodedCommand(void) {
 
     int command, operand;
     if (sc_commandDecode(value, &command, &operand) == -1) {
-        mt_gotoXY(startX + 1, startY + 2);
+        mt_gotoXY(startX + 1, startY + 4);
         mt_setfgcolor(RED);
         printf(" Неверная команда");
         mt_setdefaultcolor();
@@ -229,29 +194,77 @@ void printEncodedCommand(void) {
 
     int sign = (value & 0x4000) ? 1 : 0;
 
-    mt_gotoXY(startX + 1, startY + 2);
+    mt_gotoXY(startX + 1, startY + 4);
     printf("  %s  %02X : %02X    ", (sign ? "-" : "+"), command, operand);
 }
 
 
 void printEditableCell(void) {
-    printf("пока ничего");
+    int boxX = 9;
+    int boxY = 78;
+    int boxWidth = 48;
+    int boxHeight = 14;
+
+    bc_box(boxX - 2, boxY - 2, boxHeight, boxWidth, MAGENTA, BLACK, "Редактируемая ячейка (увеличенно)", WHITE, BLACK);
+
+    int value;
+    sc_memoryGet(currentCellIndex, &value);
+
+    int is_negative = value & 0x4000;
+    char sign = is_negative ? '-' : '+';
+
+    int command = 0, operand = 0;
+    if (sc_commandDecode(value & 0x3FFF, &command, &operand) == -1) {
+        sc_regSet(E, 1);
+        command = 0;
+        operand = 0;
+    }
+
+    int addr_high = currentCellIndex / 10;
+    int addr_low  = currentCellIndex % 10;
+
+    int sign_index;
+    switch (sign) {
+        case '+': sign_index = 16; break;
+        case '-': sign_index = 18; break;
+        default:  sign_index = 17; break;
+    }
+
+    int cmd_high = (command >> 4) & 0xF;
+    int cmd_low  = command & 0xF;
+    int op_high  = (operand >> 4) & 0xF;
+    int op_low   = operand & 0xF;
+
+    int offset = 0;
+    int x = boxX;
+    int y = boxY;
+
+    bc_printbigchar(bigchars[sign_index], x, y + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[cmd_high],   x, y + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[cmd_low],    x, y + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[op_high],    x, y + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[op_low],     x, y + offset, WHITE, BLACK);
 }
 
 
-void printFlags(void) {
-    int startX = 1, startY = 108;
-    int width = 20, height = 3;
 
-    drawBox(startX, startY, width, height, "Флаги");
-    mt_gotoXY(startX + 1, startY + 2);
+
+void printFlags(void) {
+    int startX = 1, startY = 100;
+    int width = 24, height = 3;
+
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Флаги", WHITE, BLACK);
+    mt_gotoXY(startX + 1, startY + 4);
+
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
 
     int flagP, flag0, flagT, flagM, flagE;
-    sc_regGet(FLAG_OVERFLOW, &flagP);
-    sc_regGet(FLAG_DIVZERO, &flag0);  
-    sc_regGet(FLAG_OUTMEMORY, &flagT);
-    sc_regGet(FLAG_INVALIDCMD, &flagM);
-    sc_regGet(FLAG_IGNORE, &flagE);
+    sc_regGet(P, &flagP);
+    sc_regGet(O, &flag0);  
+    sc_regGet(M, &flagM);
+    sc_regGet(T, &flagT);
+    sc_regGet(E, &flagE);
     printf(" %c  %c  %c  %c  %c", 
            flagP ? 'P' : '_', 
            flag0 ? '0' : '_', 
@@ -261,22 +274,28 @@ void printFlags(void) {
 }
 
 void printAccumulator(void) {
-    int startX = 1, startY = 80;
+    int startX = 1, startY = 76;
     int width = 24, height = 3;
 
-    drawBox(startX, startY, width, height, "Аккумулятор");
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "Аккумулятор", WHITE, BLACK);
+
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
 
     mt_gotoXY(startX + 1, startY + 10);
 
-    printf ("%d\n", accumulator);
+    printf("%d", accumulator);
 }
 
 void remembercells(void) {
-    int startX = 8, startY = 80;
-    int width = 24, height = 10;
+    int startX = 21, startY = 76;
+    int width = 24, height = 7;
 
-    drawBox(startX, startY, width, height, "IN--OUT");
-    mt_gotoXY(startX + 1, startY + 2);
+    bc_box(startX, startY, height, width, MAGENTA, BLACK, "IN--OUT", WHITE, BLACK);
+    mt_gotoXY(startX , startY + 2);
+
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
 
     int oldest = (modCount == MOD_BUFFER_SIZE) ? modIndex : 0;
 
@@ -286,19 +305,9 @@ void remembercells(void) {
         int value = modArr[idx].value;
 
         int is_negative = (value & 0x4000);
-    int signed_val;
-    unsigned int display_value;
-    
-    if (is_negative) {
-        display_value = (~value) & 0x7FFF;
-        signed_val = -(0x3FFF - (value & 0x3FFF));
-    } else {
-        display_value = value;
-        signed_val = value;
-    }
 
     char sign = is_negative ? '-' : '+';
-        mt_gotoXY(startX + 2 + i, startY + 7);
+        mt_gotoXY(startX + 1 + i, startY + 7);
         printf("%02d> %c%04X", addr, sign, value);
     }
 }
@@ -324,7 +333,7 @@ void checkTerminalSize() {
 }
 
 void processKeyInput() {
-    int key = mt_getch();  // Получаем нажатую клавишу
+    int key = mt_getch();
 
     switch(key) {
         case KEY_UP:
@@ -343,9 +352,10 @@ void processKeyInput() {
             if (currentCellIndex % 10 < 9)
                 currentCellIndex += 1;
             break;
-        case 'q':  // Выход из программы по нажатию 'q'
+        case 'q':
             exit(0);
             break;
+        
         default:
             break;
     }

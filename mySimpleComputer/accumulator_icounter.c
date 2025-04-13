@@ -35,20 +35,18 @@ sc_icounterInit (void)
   return 0;
 }
 
-int
-sc_icounterSet (int value)
+int sc_icounterGet(int *value) 
 {
-  if (value < 0 || value >= MEM_SIZE)
-    return -1;
-  icounter = value;
+  if (value == NULL)
+      return -1;
+  *value = icounter;
   return 0;
 }
 
-int
-sc_icounterGet (int *value)
+int sc_icounterSet(int value) 
 {
-  if (value == NULL)
+  if (value < 0 || value >= MEM_SIZE){
     return -1;
-  *value = icounter;
-  return 0;
+  }
+  icounter = value;
 }
