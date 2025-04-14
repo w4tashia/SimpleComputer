@@ -13,6 +13,7 @@
 
 extern int flags;
 extern int accumulator;
+extern int accumulator_initialized;
 extern int icounter;
 
 typedef struct {
@@ -25,9 +26,6 @@ typedef struct {
 extern Modification modArr[MOD_BUFFER_SIZE];
 extern int modCount;
 extern int modIndex;
-
-
-
 
 int sc_memoryInit(void);
 int sc_memorySet(int address, int value);

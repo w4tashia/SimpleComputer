@@ -100,16 +100,15 @@ void printCounters(void) {
     mt_setfgcolor(YELLOW);
     mt_setbgcolor(BLACK);
 
-    sc_icounterSet(currentCellIndex);
-
 
     int ic;
-    if (sc_icounterGet(&ic) == 0) {
+    if (sc_icounterSet(currentCellIndex) == 0) {
+        sc_icounterGet(&ic);
         mt_gotoXY(startX + 1, startY + 4);
         printf("T: 00   IC: +%04X", ic);
         
     } else {
-        mt_gotoXY(startX + 1, startY + 8);
+        mt_gotoXY(startX + 1, startY + 7);
         mt_setfgcolor(RED);
         printf("Ошибка IC");
     }
@@ -156,7 +155,7 @@ void printDecodedCommand(void) {
 
     mt_gotoXY(startX + 1, startY + 2);
 
-    printf(" dec: %+d  ", signed_val);
+    printf(" dec: %+06d  ", signed_val);
     printf(" |  ");
     printf("hex: %04X ", raw);
     printf(" |  ");
@@ -179,7 +178,8 @@ void printEncodedCommand(void) {
     if (sc_memoryGet(currentCellIndex, &value) == -1) {
         mt_gotoXY(startX + 1, startY + 4);
         mt_setfgcolor(RED);
-        printf("  Ошибка чтения");
+        mt_setbgcolor(BLACK);
+        printf(" Ошибка чтения");
         mt_setdefaultcolor();
         return;
     }
@@ -211,9 +211,27 @@ void printEditableCell(void) {
     int boxWidth = 48;
     int boxHeight = 14;
 
-    bc_box(boxX - 2, boxY - 2, boxHeight, boxWidth, MAGENTA, BLACK, "Редактируемая ячейка (увеличенно)", WHITE, BLACK);
+    bc_box(boxX - 2, boxY - 2, boxHeight, boxWidth, MAGENTA, BLACK, 
+           "Редактируемая ячейка (увеличенно)", WHITE, BLACK);
 
     int value;
+    int is_valid_index = (currentCellIndex >= 0 && currentCellIndex < MEM_SIZE);
+
+    if (!is_valid_index) {
+        int offset = 0;
+        bc_printbigchar(bigchars[18], boxX, boxY + offset, RED, BLACK); offset += 9;
+        bc_printbigchar(bigchars[16], boxX, boxY + offset, RED, BLACK); offset += 9;
+        bc_printbigchar(bigchars[18], boxX, boxY + offset, RED, BLACK); offset += 9;
+        bc_printbigchar(bigchars[16], boxX, boxY + offset, RED, BLACK); offset += 9;
+        bc_printbigchar(bigchars[18], boxX, boxY + offset, RED, BLACK);
+
+        mt_gotoXY(boxX + 10, boxY + 0);
+        mt_setfgcolor(RED);
+        mt_setbgcolor(BLACK);
+        printf("Недопустимый адрес");
+        return;
+    }
+
     sc_memoryGet(currentCellIndex, &value);
 
     int is_negative = value & 0x4000;
@@ -239,14 +257,16 @@ void printEditableCell(void) {
     int op_low   = operand & 0xF;
 
     int offset = 0;
-    int x = boxX;
-    int y = boxY;
+    bc_printbigchar(bigchars[sign_index], boxX, boxY + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[cmd_high],   boxX, boxY + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[cmd_low],    boxX, boxY + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[op_high],    boxX, boxY + offset, WHITE, BLACK); offset += 9;
+    bc_printbigchar(bigchars[op_low],     boxX, boxY + offset, WHITE, BLACK);
 
-    bc_printbigchar(bigchars[sign_index], x, y + offset, WHITE, BLACK); offset += 9;
-    bc_printbigchar(bigchars[cmd_high],   x, y + offset, WHITE, BLACK); offset += 9;
-    bc_printbigchar(bigchars[cmd_low],    x, y + offset, WHITE, BLACK); offset += 9;
-    bc_printbigchar(bigchars[op_high],    x, y + offset, WHITE, BLACK); offset += 9;
-    bc_printbigchar(bigchars[op_low],     x, y + offset, WHITE, BLACK);
+    mt_gotoXY(boxX + 10, boxY + 0);
+    mt_setfgcolor(GREEN);
+    mt_setbgcolor(BLACK);
+    printf("Текущая ячейка: +%04X", currentCellIndex);
 }
 
 
@@ -287,16 +307,23 @@ void printAccumulator(void) {
 
     mt_gotoXY(startX + 1, startY + 2);
 
-    int is_negative = (accumulator & 0x4000);
-    char sign = is_negative ? '-' : '+';
+    int accum;
+    if (sc_accumulatorGet(&accum) == -1) {
+        mt_gotoXY(startX + 1, startY + 5);
+        mt_setfgcolor(RED);
+        printf("Ошибка чтения");
+    } 
+    else {
+        int is_negative = (accum & 0x4000);
+        char sign = is_negative ? '-' : '+';
+        int raw = accum & 0x3FFF;
+        int raw2 = accum & 0x7FFF;
+        int command = (raw >> 7) & 0x7F;
+        int operand = raw & 0x7F;
 
-    int raw = accumulator & 0x3FFF;
-    int raw2 = accumulator & 0x7FFF;
-
-    int command = (raw >> 7) & 0x7F;
-    int operand = raw & 0x7F;
-
-    printf("sc: %c%02X%02X  hex: %04X", sign, command, operand, raw2);
+        mt_setfgcolor(YELLOW);
+        printf("sc: %c%02X%02X  hex: %04X", sign, command, operand, raw2);
+    }
 }
 
 void remembercells(void) {
