@@ -52,6 +52,12 @@ void printCell(int address, enum colors fg, enum colors bg) {
         int command = (raw >> 7) & 0x7F;
         int operand = raw & 0x7F;
 
+        if (sc_commandDecode(value, &command, &operand) == -1) {
+        mt_setfgcolor(RED);
+        mt_setdefaultcolor();
+        return;
+    }
+
         printf("%c%02X%02X", sign, command, operand);
     } else {
         mt_setbgcolor(BLACK);
@@ -99,8 +105,8 @@ void printCounters(void) {
 
     int ic;
     if (sc_icounterGet(&ic) == 0) {
-        mt_gotoXY(startX + 1, startY + 8);
-        printf("IC: +%04X", ic);
+        mt_gotoXY(startX + 1, startY + 4);
+        printf("T: 00   IC: +%04X", ic);
         
     } else {
         mt_gotoXY(startX + 1, startY + 8);
@@ -168,9 +174,6 @@ void printEncodedCommand(void) {
     int width = 24, height = 3;
 
     bc_box(startX, startY, height, width, MAGENTA, BLACK, "Команда", WHITE, BLACK);
-    
-    mt_setfgcolor(YELLOW);
-    mt_setbgcolor(BLACK);
 
     int value;
     if (sc_memoryGet(currentCellIndex, &value) == -1) {
@@ -184,17 +187,20 @@ void printEncodedCommand(void) {
     value &= 0x7FFF;
 
     int command, operand;
-    if (sc_commandDecode(value, &command, &operand) == -1) {
-        mt_gotoXY(startX + 1, startY + 4);
-        mt_setfgcolor(RED);
-        printf(" Неверная команда");
-        mt_setdefaultcolor();
-        return;
-    }
+    
 
     int sign = (value & 0x4000) ? 1 : 0;
 
     mt_gotoXY(startX + 1, startY + 4);
+    if (sc_commandDecode(value, &command, &operand) == -2) {
+            mt_gotoXY(startX + 1, startY + 4);
+            mt_setbgcolor(BLACK);
+            mt_setfgcolor(RED);
+            printf("!");
+            mt_setdefaultcolor();
+        }
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
     printf("  %s  %02X : %02X    ", (sign ? "-" : "+"), command, operand);
 }
 
@@ -219,9 +225,6 @@ void printEditableCell(void) {
         command = 0;
         operand = 0;
     }
-
-    // int addr_high = currentCellIndex / 10;
-    // int addr_low  = currentCellIndex % 10;
 
     int sign_index;
     switch (sign) {
@@ -282,9 +285,18 @@ void printAccumulator(void) {
     mt_setfgcolor(YELLOW);
     mt_setbgcolor(BLACK);
 
-    mt_gotoXY(startX + 1, startY + 10);
+    mt_gotoXY(startX + 1, startY + 2);
 
-    printf("%d", accumulator);
+    int is_negative = (accumulator & 0x4000);
+    char sign = is_negative ? '-' : '+';
+
+    int raw = accumulator & 0x3FFF;
+    int raw2 = accumulator & 0x7FFF;
+
+    int command = (raw >> 7) & 0x7F;
+    int operand = raw & 0x7F;
+
+    printf("sc: %c%02X%02X  hex: %04X", sign, command, operand, raw2);
 }
 
 void remembercells(void) {
@@ -304,11 +316,16 @@ void remembercells(void) {
         int addr = modArr[idx].address;
         int value = modArr[idx].value;
 
-        int is_negative = (value & 0x4000);
-
+    int is_negative = (value & 0x4000);
     char sign = is_negative ? '-' : '+';
-        mt_gotoXY(startX + 1 + i, startY + 7);
-        printf("%02d> %c%04X", addr, sign, value);
+
+    int raw = value & 0x3FFF;
+
+    int command = (raw >> 7) & 0x7F;
+    int operand = raw & 0x7F;
+
+    mt_gotoXY(startX + 1 + i, startY + 7);
+    printf("%02d> %c%02X%02X", addr, sign, command, operand);
     }
 }
 

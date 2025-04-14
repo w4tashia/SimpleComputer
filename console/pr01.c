@@ -20,7 +20,7 @@ int main(void) {
     sc_regInit();
 
     sc_memorySet(0, -1);
-    sc_memorySet(20, 322766);
+    // sc_memorySet(20, 322766);
     sc_memorySet(1, 1488);
     sc_memorySet(2, 12121);
     sc_memorySet(3, 1);
@@ -28,10 +28,9 @@ int main(void) {
     sc_memorySet(5, 118);
     sc_memorySet(6, 12);
     sc_memorySet(7, 444);
-    sc_memorySet(811, 666);
+    // sc_memorySet(811, 666);
     sc_memorySet(9, -1488);
     
-
     while (1) {
         processKeyInput();
 
@@ -41,7 +40,7 @@ int main(void) {
         remembercells();
 
 
-        if (sc_accumulatorSet(100) == 0)
+        if (sc_accumulatorSet(16383) == 0)
             printAccumulator();
         else
             printf("Ошибка установки аккумулятора\n");
