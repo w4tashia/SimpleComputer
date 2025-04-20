@@ -5,21 +5,21 @@
 
 extern int currentCellIndex;
 
-int parseBuffer(const char *buffer, int *value);
+int parseBuffer (const char *buffer, int *value);
 
-void moveCursorUp(void);
-void moveCursorDown(void);
-void moveCursorLeft(void);
-void moveCursorRight(void);
+void moveCursorUp (void);
+void moveCursorDown (void);
+void moveCursorLeft (void);
+void moveCursorRight (void);
 
-void enterEditMode(void);
-void editAccumulator(void);
-void editInstructionCounter(void);
+void enterEditMode (void);
+void editAccumulator (void);
+void editInstructionCounter (void);
 
-void loadMemoryFromFile(void);
-void saveMemoryToFile(void);
+void loadMemoryFromFile (void);
+void saveMemoryToFile (void);
 
-void printCommandList(void);
-void printCPUcache(void);
+void printCommandList (void);
+void printCPUcache (void);
 
 #endif
