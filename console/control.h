@@ -5,6 +5,8 @@
 
 extern int currentCellIndex;
 
+int parseBuffer(const char *buffer, int *value);
+
 void moveCursorUp(void);
 void moveCursorDown(void);
 void moveCursorLeft(void);

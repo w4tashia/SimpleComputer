@@ -12,6 +12,7 @@
 extern int currentCellIndex;
 
 int currentCellIndex = 0;
+int tick_counter = 0;
 
 int mt_getch(void) {
     int ch;
@@ -49,8 +50,8 @@ void printCell(int address, enum colors fg, enum colors bg) {
         int operand = raw & 0x7F;
 
         if (sc_commandDecode(value, &command, &operand) == -1) {
-        mt_setfgcolor(RED);
-        mt_setdefaultcolor();
+            mt_setfgcolor(RED);
+            mt_setdefaultcolor();
         return;
     }
 
@@ -96,18 +97,16 @@ void printCounters(void) {
     mt_setfgcolor(YELLOW);
     mt_setbgcolor(BLACK);
 
-
-    int ic;
-    if (sc_icounterSet(currentCellIndex) == 0) {
+    int ic, ticks;
+    if (sc_icounterSet(currentCellIndex) == 0 && sc_tickGet(&ticks) == 0) {
         sc_icounterGet(&ic);
         mt_gotoXY(startX + 1, startY + 4);
-        printf("T: 00   IC: +%04X", ic);
-        
+        printf("T: %02d   IC: +%04X", ticks, ic);
     } else {
         mt_gotoXY(startX + 1, startY + 7);
         mt_setfgcolor(RED);
         printf("Ошибка IC");
-    }
+}
 
     mt_setdefaultcolor();
 }

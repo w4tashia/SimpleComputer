@@ -48,3 +48,17 @@ int sc_icounterSet(int value)
   icounter = value;
   return 0;
 }
+
+int sc_tickGet(int *value) {
+  if (value == NULL)
+      return -1;
+  *value = tick_counter;
+  return 0;
+}
+
+int sc_tickSet(int value) {
+  if (value < 0 || value > 99)
+      return -1;
+  tick_counter = value;
+  return 0;
+}

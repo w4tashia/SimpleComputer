@@ -78,7 +78,6 @@ int rk_readkey(enum keys *key) {
 }
 
 int rk_readvalue(int *value, int timeout) {
-    // 1) Входим в raw‑режим без echo
     rk_mytermregime(0, timeout, 0, 0, 0);
 
     char buf[64] = {0};

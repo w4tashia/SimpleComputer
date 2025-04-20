@@ -18,6 +18,8 @@ extern int flags;
 extern int accumulator;
 extern int accumulator_initialized;
 extern int icounter;
+extern int tick_counter;
+
 
 typedef struct {
     int address;
@@ -44,6 +46,8 @@ int sc_accumulatorGet(int *value);
 int sc_icounterInit(void);
 int sc_icounterSet(int value);
 int sc_icounterGet(int *value);
+int sc_tickGet(int *value);
+int sc_tickSet(int value);
 
 int mt_getch(void);
 void drawBox(int startX, int startY, int width, int height, const char *title);
