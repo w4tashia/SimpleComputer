@@ -11,6 +11,9 @@
 #define T 8
 #define E 16
 
+#define MEM_ROWS 13
+#define MEM_COLS 10
+
 extern int flags;
 extern int accumulator;
 extern int accumulator_initialized;

@@ -1,5 +1,7 @@
 #include "mySimpleComputer.h"
 #include "../myBigChars/myBigChars.h"
+#include "../myReadkey/myReadkey.h"
+#include "../console/control.h"
 #include "myTerm.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,15 +9,9 @@
 #include <unistd.h>
 #include <termios.h>
 
-int currentCellIndex = 0;
-
-#define KEY_UP    65
-#define KEY_DOWN  66
-#define KEY_RIGHT 67
-#define KEY_LEFT  68
-
 extern int currentCellIndex;
 
+int currentCellIndex = 0;
 
 int mt_getch(void) {
     int ch;
@@ -34,8 +30,8 @@ int mt_getch(void) {
 
 
 void printCell(int address, enum colors fg, enum colors bg) {
-    int rowOffset = 3 + (address / 10);
-    int colOffset = 2 + (address % 10) * 6;
+    int rowOffset = 3 + (address / MEM_COLS);
+    int colOffset = 2 + (address % MEM_COLS) * 6;
 
     mt_gotoXY(rowOffset, colOffset);
     
@@ -70,8 +66,8 @@ void printCell(int address, enum colors fg, enum colors bg) {
 
 
 void printCells(void) {
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 13; j++) {
+    for (int i = 0; i < MEM_COLS; i++) {
+        for (int j = 0; j < MEM_ROWS; j++) {
             int address = i * 13 + j;
             if (address == currentCellIndex) {
                 printCell(address, YELLOW, BLACK);
@@ -85,7 +81,7 @@ void printCells(void) {
 void printMemory(void) {
     int startX = 1, startY = 1;
     int width = 75, height = 17;
-
+ 
     bc_box(startX, startY, height, width, MAGENTA, BLACK, "Оперативная память", WHITE, BLACK);
 
     printCells();
@@ -229,6 +225,8 @@ void printEditableCell(void) {
         mt_setfgcolor(RED);
         mt_setbgcolor(BLACK);
         printf("Недопустимый адрес");
+        printf("\n");
+
         return;
     }
 
@@ -267,6 +265,7 @@ void printEditableCell(void) {
     mt_setfgcolor(GREEN);
     mt_setbgcolor(BLACK);
     printf("Текущая ячейка: +%04X", currentCellIndex);
+    printf("\n");
 }
 
 
@@ -373,34 +372,5 @@ void checkTerminalSize() {
     if (rows < minRows || cols < minCols) {
         fprintf(stderr, "Ошибка: размер экрана слишком мал. Требуется минимум %dx%d.\n", minRows, minCols);
         exit(1);
-    }
-}
-
-void processKeyInput() {
-    int key = mt_getch();
-
-    switch(key) {
-        case KEY_UP:
-            if (currentCellIndex >= 10)
-                currentCellIndex -= 10;
-            break;
-        case KEY_DOWN:
-            if (currentCellIndex < 128 - 10)
-                currentCellIndex += 10;
-            break;
-        case KEY_LEFT:
-            if (currentCellIndex % 10 > 0)
-                currentCellIndex -= 1;
-            break;
-        case KEY_RIGHT:
-            if (currentCellIndex % 10 < 9)
-                currentCellIndex += 1;
-            break;
-        case 'q':
-            exit(0);
-            break;
-        
-        default:
-            break;
     }
 }

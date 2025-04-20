@@ -1,0 +1,20 @@
+#ifndef CONTROL_H
+#define CONTROL_H
+
+#include "mySimpleComputer.h"
+
+extern int currentCellIndex;
+
+void moveCursorUp(void);
+void moveCursorDown(void);
+void moveCursorLeft(void);
+void moveCursorRight(void);
+
+void enterEditMode(void);
+void editAccumulator(void);
+void editInstructionCounter(void);
+
+void loadMemoryFromFile(void);
+void saveMemoryToFile(void);
+
+#endif

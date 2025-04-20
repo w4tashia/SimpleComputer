@@ -6,7 +6,7 @@ int icounter = 0;
 
 int sc_accumulatorInit(void) {
   accumulator = 0;
-  accumulator_initialized = 0;
+  accumulator_initialized = 1;
   return 0;
 }
 
