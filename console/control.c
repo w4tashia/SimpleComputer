@@ -172,12 +172,13 @@ editAccumulator (void)
 void
 editInstructionCounter (void)
 {
-  int ticks;
-  if (sc_tickGet (&ticks) != 0)
+  int ic;
+  if (sc_icounterGet (&ic) != 0)
     return;
-  inplaceEdit (5, 83, &ticks, 0, 99, 2, false, false);
+  inplaceEdit (5, 92, &ic, 0, 99, 5, true, false);
 
-  sc_tickSet (ticks);
+  currentCellIndex = ic;
+  sc_icounterSet (ic);
 }
 
 void
