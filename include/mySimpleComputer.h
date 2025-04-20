@@ -56,6 +56,8 @@ void printDecodedCommand(void);
 void printEncodedCommand(void);
 void printEditableCell(void);
 void printFlags(void);
+void printCommandList(void);
+void printCPUcache(void);
 int sc_commandValidate(int command);
 int sc_commandDecode(int value, int *command, int *operand);
 int sc_commandEncode(int command, int operand, int *value);

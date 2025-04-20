@@ -32,13 +32,15 @@ int main(void) {
 
         printMemory();
         printFlags();
+        printCommandList();
+        printCPUcache();
         printDecodedCommand();
         remembercells();
         printAccumulator();
         printEncodedCommand();
         printCounters();
         printEditableCell();
-        
+       
         if (rk_readkey(&key) == 0) {
             switch (key) {
                 case KEY_ESC:

@@ -355,6 +355,43 @@ void remembercells(void) {
     }
 }
 
+void printCommandList(void) {
+    int startX = 21, startY = 100;
+    int width  = 24, height = 7;
+
+    bc_box(startX, startY, height, width,
+           MAGENTA, BLACK,
+           "Клавишы",
+           WHITE, BLACK);
+
+    mt_setfgcolor(YELLOW);
+    mt_setbgcolor(BLACK);
+
+    mt_gotoXY(startX + 1, startY + 2);
+    printf("l-Load s-Save i-Reset");
+    mt_gotoXY(startX + 2, startY + 2);
+    printf("r-Run  t-Step");
+    mt_gotoXY(startX + 3, startY + 2);
+    printf("ESC-Выход");
+    mt_gotoXY(startX + 4, startY + 2);
+    printf("F5-Accumulator");
+    mt_gotoXY(startX + 5, startY + 2);
+    printf("F6-Inst. counter");
+}
+
+void printCPUcache(void) {
+    int startX = 21, startY = 1;
+    int width = 75, height = 7;
+
+    bc_box(startX, startY, height, width,
+        MAGENTA, BLACK,
+        "Кеш процессора",
+        WHITE, BLACK);
+
+ mt_setfgcolor(YELLOW);
+ mt_setbgcolor(BLACK);
+}
+
 void checkOutputIsTerminal() {
     if (!isatty(fileno(stdout))) {
         fprintf(stderr, "Ошибка: вывод должен быть направлен в терминал.\n");

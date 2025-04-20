@@ -17,4 +17,7 @@ void editInstructionCounter(void);
 void loadMemoryFromFile(void);
 void saveMemoryToFile(void);
 
+void printCommandList(void);
+void printCPUcache(void);
+
 #endif
