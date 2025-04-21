@@ -125,7 +125,7 @@ inplaceEdit (int row, int col, int *value_ptr, int min_val, int max_val,
               }
             else
               {
-                sc_regSet (P, 1);
+                // sc_regSet (P, 1);
               }
 
             editing = false;
@@ -164,7 +164,7 @@ editAccumulator (void)
   int acc;
   if (sc_accumulatorGet (&acc) != 0)
     return;
-  inplaceEdit (2, 82, &acc, -16384, 16383, 5, true, false);
+  inplaceEdit (2, 82, &acc, -16384, 16383, 6, true, false);
 
   sc_accumulatorSet (acc);
 }
@@ -175,7 +175,7 @@ editInstructionCounter (void)
   int ic;
   if (sc_icounterGet (&ic) != 0)
     return;
-  inplaceEdit (5, 92, &ic, 0, 99, 5, true, false);
+  inplaceEdit (5, 92, &ic, 0, 127, 5, true, false);
 
   currentCellIndex = ic;
   sc_icounterSet (ic);

@@ -105,3 +105,9 @@ sc_memoryLoad (const char *filename)
 
   return 0;
 }
+
+void
+sc_remembercellsinit (void){
+  modCount = 0;
+  modIndex = 0;
+}

@@ -48,6 +48,7 @@ int sc_icounterSet (int value);
 int sc_icounterGet (int *value);
 int sc_tickGet (int *value);
 int sc_tickSet (int value);
+void sc_remembercellsinit (void);
 
 int mt_getch (void);
 void drawBox (int startX, int startY, int width, int height,

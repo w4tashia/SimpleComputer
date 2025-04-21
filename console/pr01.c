@@ -96,6 +96,7 @@ main (void)
               sc_accumulatorInit ();
               sc_icounterInit ();
               sc_regInit ();
+              sc_remembercellsinit();
               break;
 
             default:
