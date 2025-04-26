@@ -1,5 +1,10 @@
+<<<<<<< Updated upstream
 #include "../myReadkey/myReadkey.h"
+=======
+>>>>>>> Stashed changes
 #include "control.h"
+#include "control_unit.h"
+#include "myReadkey.h"
 #include "mySimpleComputer.h"
 #include "myTerm.h"
 #include <stdio.h>
@@ -27,6 +32,19 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
+<<<<<<< Updated upstream
+=======
+  sc_memorySet (0, -1);
+  sc_memorySet (1, 1488);
+  sc_memorySet (2, 16383);
+  sc_memorySet (3, -1488);
+  sc_memorySet (4, 666);
+  sc_memorySet (5, 777);
+  sc_memorySet (6, 111);
+  sc_memorySet (7, -666);
+  sc_memorySet (8, 1);
+
+>>>>>>> Stashed changes
   while (1)
     {
       mt_gotoXY (1, 1);
@@ -96,7 +114,34 @@ main (void)
               sc_accumulatorInit ();
               sc_icounterInit ();
               sc_regInit ();
+<<<<<<< Updated upstream
               sc_remembercellsinit();
+=======
+              sc_remembercellsinit ();
+              mt_clrscr ();
+              break;
+
+            case KEY_R:
+              if (!run_mode)
+                {
+                  run_mode = 1;
+                  signal (SIGALRM, IRC);
+                  signal (SIGUSR1, IRC);
+                  CU ();
+                  start_timer ();
+                }
+              else
+                {
+                  run_mode = 0;
+                }
+              break;
+
+            case KEY_T:
+              if (!run_mode)
+                {
+                  CU ();
+                }
+>>>>>>> Stashed changes
               break;
 
             default:
