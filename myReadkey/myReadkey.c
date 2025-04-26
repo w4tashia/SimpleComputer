@@ -115,6 +115,16 @@ rk_readkey (enum keys *key)
       *key = KEY_I;
       return 0;
     }
+  else if (buf[0] == 'r' || buf[0] == 'R')
+    {
+      *key = KEY_R;
+      return 0;
+    }
+  else if (buf[0] == 't' || buf[0] == 'T')
+    {
+      *key = KEY_T;
+      return 0;
+    }
 
   *key = KEY_OTHER;
   return 0;

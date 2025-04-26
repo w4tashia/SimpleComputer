@@ -1,4 +1,8 @@
 #include "mySimpleComputer.h"
+#include <signal.h>
+
+extern Modification modArr[];
+extern int modCount;
 
 int accumulator = 0;
 int accumulator_initialized = 0;
