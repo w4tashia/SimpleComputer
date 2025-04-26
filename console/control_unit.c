@@ -3,6 +3,7 @@
 #include "mySimpleComputer.h"
 #include "myTerm.h"
 #include <signal.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
@@ -10,6 +11,7 @@
 
 volatile sig_atomic_t run_mode = 0;
 volatile sig_atomic_t step_request = 0;
+extern int currentCellIndex;
 
 void
 start_timer (void)
@@ -21,7 +23,7 @@ start_timer (void)
   setitimer (ITIMER_REAL, &it, NULL);
 }
 
-static void
+void
 stop_timer (void)
 {
   struct itimerval it = { 0 };
@@ -129,6 +131,8 @@ CU (void)
   sc_memoryGet (ic, &value);
   sc_commandDecode (value, &cmd, &opd);
 
+  bool jump = false; // добавляем переменную
+
   switch (cmd)
     {
     case 0x00: // NOP
@@ -157,11 +161,8 @@ CU (void)
       {
         int val;
         sc_memoryGet (opd, &val);
-
         val &= 0x7FFF;
-
         int signed_val = fromTwosComplement15 (val);
-
         rk_mytermrestore ();
         mt_gotoXY (30, 1);
         printf ("Value at [%02X] = %d", opd, signed_val);
@@ -182,18 +183,25 @@ CU (void)
 
     case 0x28: // JUMP
       sc_icounterSet (opd);
+      jump = true;
       break;
 
     case 0x29: // JNEG
       sc_accumulatorGet (&acc);
       if (acc < 0)
-        sc_icounterSet (opd);
+        {
+          sc_icounterSet (opd);
+          jump = true;
+        }
       break;
 
     case 0x2A: // JZ
       sc_accumulatorGet (&acc);
       if (acc == 0)
-        sc_icounterSet (opd);
+        {
+          sc_icounterSet (opd);
+          jump = true;
+        }
       break;
 
     case 0x2B: // HALT
@@ -208,5 +216,10 @@ CU (void)
       sc_regSet (E, 1);
       break;
     }
-  sc_icounterSet ((ic + 1) % MEM_SIZE);
+
+  if (!jump)
+    {
+      int next = (ic + 1) % MEM_SIZE;
+      sc_icounterSet (next);
+    }
 }

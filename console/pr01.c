@@ -1,7 +1,3 @@
-<<<<<<< Updated upstream
-#include "../myReadkey/myReadkey.h"
-=======
->>>>>>> Stashed changes
 #include "control.h"
 #include "control_unit.h"
 #include "myReadkey.h"
@@ -32,8 +28,6 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
-<<<<<<< Updated upstream
-=======
   sc_memorySet (0, -1);
   sc_memorySet (1, 1488);
   sc_memorySet (2, 16383);
@@ -44,7 +38,6 @@ main (void)
   sc_memorySet (7, -666);
   sc_memorySet (8, 1);
 
->>>>>>> Stashed changes
   while (1)
     {
       mt_gotoXY (1, 1);
@@ -75,18 +68,22 @@ main (void)
 
             case KEY_UP:
               moveCursorUp ();
+              mt_clrscr ();
               break;
 
             case KEY_DOWN:
               moveCursorDown ();
+              mt_clrscr ();
               break;
 
             case KEY_LEFT:
               moveCursorLeft ();
+              mt_clrscr ();
               break;
 
             case KEY_RIGHT:
               moveCursorRight ();
+              mt_clrscr ();
               break;
 
             case KEY_ENTER:
@@ -114,9 +111,6 @@ main (void)
               sc_accumulatorInit ();
               sc_icounterInit ();
               sc_regInit ();
-<<<<<<< Updated upstream
-              sc_remembercellsinit();
-=======
               sc_remembercellsinit ();
               mt_clrscr ();
               break;
@@ -141,7 +135,6 @@ main (void)
                 {
                   CU ();
                 }
->>>>>>> Stashed changes
               break;
 
             default:

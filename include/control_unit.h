@@ -10,6 +10,5 @@ void CU (void);
 int ALU (int command, int operand);
 void IRC (int signum);
 void start_timer (void);
-static void stop_timer (void);
 
 #endif

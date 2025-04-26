@@ -1,5 +1,7 @@
 #include "mySimpleComputer.h"
 
+extern int currentCellIndex;
+
 int accumulator = 0;
 int accumulator_initialized = 0;
 int icounter = 0;
@@ -54,6 +56,7 @@ sc_icounterSet (int value)
     return -1;
 
   icounter = value;
+  currentCellIndex = value;
   return 0;
 }
 
