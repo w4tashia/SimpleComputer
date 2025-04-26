@@ -18,8 +18,6 @@ enum keys
   KEY_L,
   KEY_S,
   KEY_I,
-  KEY_R,
-  KEY_T,
   KEY_OTHER
 };
 

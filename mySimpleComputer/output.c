@@ -1,6 +1,6 @@
-#include "control.h"
-#include "myBigChars.h"
-#include "myReadkey.h"
+#include "../console/control.h"
+#include "../myBigChars/myBigChars.h"
+#include "../myReadkey/myReadkey.h"
 #include "mySimpleComputer.h"
 #include "myTerm.h"
 #include <stdio.h>

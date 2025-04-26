@@ -1,8 +1,7 @@
-#include "myReadkey.h"
+#include "../myReadkey/myReadkey.h"
 #include "control.h"
 #include "mySimpleComputer.h"
 #include "myTerm.h"
-#include "control_unit.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -27,16 +26,6 @@ main (void)
   sc_accumulatorInit ();
   sc_icounterInit ();
   sc_regInit ();
-
-  sc_memorySet(0, -1);
-  sc_memorySet(1, 1488);
-  sc_memorySet(2, 16383);
-  sc_memorySet(3, -1488);
-  sc_memorySet(4, 666);
-  sc_memorySet(5, 777);
-  sc_memorySet(6, 111);
-  sc_memorySet(7, -666);
-  sc_memorySet(8, 1);
 
   while (1)
     {
@@ -68,27 +57,22 @@ main (void)
 
             case KEY_UP:
               moveCursorUp ();
-              mt_clrscr ();
               break;
 
             case KEY_DOWN:
               moveCursorDown ();
-              mt_clrscr ();
               break;
 
             case KEY_LEFT:
               moveCursorLeft ();
-              mt_clrscr ();
               break;
 
             case KEY_RIGHT:
               moveCursorRight ();
-              mt_clrscr ();
               break;
 
             case KEY_ENTER:
               enterEditMode ();
-              mt_clrscr ();
               break;
 
             case KEY_F5:
@@ -113,26 +97,6 @@ main (void)
               sc_icounterInit ();
               sc_regInit ();
               sc_remembercellsinit();
-              mt_clrscr ();
-              break;
-
-            case KEY_R:
-              if (!run_mode) {
-                run_mode = 1;
-                signal(SIGALRM, IRC);
-                signal(SIGUSR1, IRC);
-                CU();
-                start_timer();
-              }
-              else{
-                run_mode = 0;
-              }
-              break;
-
-            case KEY_T:
-              if (!run_mode) {
-                CU();
-              }
               break;
 
             default:

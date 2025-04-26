@@ -1,4 +1,4 @@
-#include "myBigChars.h"
+#include "../myBigChars/myBigChars.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
