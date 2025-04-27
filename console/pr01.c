@@ -11,6 +11,8 @@ Modification modArr[MOD_BUFFER_SIZE];
 int modCount = 0;
 int modIndex = 0;
 
+int t_value;
+
 int
 main (void)
 {
@@ -42,7 +44,16 @@ main (void)
     {
       mt_gotoXY (1, 1);
 
-      rk_mytermregime (0, 0, 1, 0, 1);
+      sc_regGet (T, &t_value);
+
+      if (!t_value)
+        {
+          rk_mytermregime (0, 0, 0, 0, 1);
+        }
+      else
+        {
+          rk_mytermregime (0, 0, 1, 0, 1);
+        }
 
       printMemory ();
       printFlags ();
@@ -53,95 +64,111 @@ main (void)
       printAccumulator ();
       printEncodedCommand ();
       printCounters ();
-
       printEditableCell ();
 
       if (rk_readkey (&key) == 0)
         {
-          switch (key)
+          sc_regGet (T, &t_value);
+          if (!t_value)
             {
-            case KEY_ESC:
-              rk_mytermrestore ();
-              mt_setdefaultcolor ();
-              mt_clrscr ();
-              return 0;
-
-            case KEY_UP:
-              moveCursorUp ();
-              mt_clrscr ();
-              break;
-
-            case KEY_DOWN:
-              moveCursorDown ();
-              mt_clrscr ();
-              break;
-
-            case KEY_LEFT:
-              moveCursorLeft ();
-              mt_clrscr ();
-              break;
-
-            case KEY_RIGHT:
-              moveCursorRight ();
-              mt_clrscr ();
-              break;
-
-            case KEY_ENTER:
-              enterEditMode ();
-              break;
-
-            case KEY_F5:
-              editAccumulator ();
-              break;
-
-            case KEY_F6:
-              editInstructionCounter ();
-              break;
-
-            case KEY_L:
-              loadMemoryFromFile ();
-              break;
-
-            case KEY_S:
-              saveMemoryToFile ();
-              break;
-
-            case KEY_I:
-              sc_memoryInit ();
-              sc_accumulatorInit ();
-              sc_icounterInit ();
-              sc_regInit ();
-              sc_remembercellsinit ();
-              mt_clrscr ();
-              break;
-
-            case KEY_R:
-              if (!run_mode)
+              if (key == KEY_R)
                 {
-                  run_mode = 1;
-                  signal (SIGALRM, IRC);
-                  signal (SIGUSR1, IRC);
-                  CU ();
-                  start_timer ();
+                  sc_regSet (T, 1);
+                  stop_timer ();
                 }
-              else
+            }
+          else
+            {
+              switch (key)
                 {
-                  run_mode = 0;
-                }
-              break;
+                case KEY_ESC:
+                  rk_mytermrestore ();
+                  mt_setdefaultcolor ();
+                  mt_clrscr ();
+                  return 0;
 
-            case KEY_T:
-              if (!run_mode)
-                {
-                  CU ();
-                }
-              break;
+                case KEY_UP:
+                  moveCursorUp ();
+                  mt_clrscr ();
+                  break;
 
-            default:
-              break;
+                case KEY_DOWN:
+                  moveCursorDown ();
+                  mt_clrscr ();
+                  break;
+
+                case KEY_LEFT:
+                  moveCursorLeft ();
+                  mt_clrscr ();
+                  break;
+
+                case KEY_RIGHT:
+                  moveCursorRight ();
+                  mt_clrscr ();
+                  break;
+
+                case KEY_ENTER:
+                  enterEditMode ();
+                  break;
+
+                case KEY_F5:
+                  editAccumulator ();
+                  break;
+
+                case KEY_F6:
+                  editInstructionCounter ();
+                  break;
+
+                case KEY_L:
+                  loadMemoryFromFile ();
+                  break;
+
+                case KEY_S:
+                  saveMemoryToFile ();
+                  break;
+
+                case KEY_I:
+                  sc_memoryInit ();
+                  sc_accumulatorInit ();
+                  sc_icounterInit ();
+                  sc_regInit ();
+                  sc_remembercellsinit ();
+                  mt_clrscr ();
+                  break;
+
+                case KEY_R:
+                  sc_regGet (T, &t_value);
+                  if (t_value)
+                    {
+                      sc_regSet (T, 0);
+                      signal (SIGALRM, IRC);
+                      signal (SIGUSR1, IRC);
+                      raise (SIGALRM);
+                      rk_mytermregime (0, 0, 0, 0, 1);
+                      start_timer ();
+                    }
+                  else
+                    {
+                      sc_regSet (T, 1);
+                      rk_mytermregime (0, 0, 1, 0, 1);
+                      stop_timer ();
+                    }
+                  break;
+
+                case KEY_T:
+                  sc_regGet (T, &t_value);
+                  if (t_value)
+                    {
+                      CU ();
+                    }
+                  break;
+
+                default:
+                  break;
+                }
             }
         }
-      usleep (1);
+      usleep (50000);
     }
 
   return 0;

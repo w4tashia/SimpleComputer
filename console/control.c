@@ -92,6 +92,11 @@ sc_editcurrentcell (int address)
   newt.c_lflag |= ICANON | ECHO;
   tcsetattr (STDIN_FILENO, TCSANOW, &newt);
 
+  int ch;
+  while ((ch = getchar ()) != '\n' && ch != EOF)
+    {
+    }
+
   mt_gotoXY (30, 1);
   printf ("Ожидание ввода");
   fflush (stdout);
@@ -109,82 +114,63 @@ sc_editcurrentcell (int address)
       if (len && buf[len - 1] == '\n')
         buf[--len] = '\0';
 
-      char *p = buf;
-      bool negative = false;
-      if (*p == '+' || *p == '-')
+      if (len > 0)
         {
-          negative = (*p == '-');
-          p++;
-        }
-
-      if (strlen (p) != 4)
-        {
-          sc_regSet (P, 1);
-        }
-      else
-        {
-          char cmdHex[3] = { p[0], p[1], '\0' };
-          char opdHex[3] = { p[2], p[3], '\0' };
-
-          if (!isxdigit ((unsigned char)cmdHex[0])
-              || !isxdigit ((unsigned char)cmdHex[1])
-              || !isxdigit ((unsigned char)opdHex[0])
-              || !isxdigit ((unsigned char)opdHex[1]))
+          char *p = buf;
+          bool negative = false;
+          if (*p == '+' || *p == '-')
             {
-              sc_regSet (E, 1);
+              negative = (*p == '-');
+              p++;
             }
-          else
+          if (strlen (p) == 4)
             {
-              unsigned cmd = strtoul (cmdHex, NULL, 16);
-              unsigned opd = strtoul (opdHex, NULL, 16);
-              if (cmd > 0x7F || opd > 0x7F)
+              char cmdHex[3] = { p[0], p[1], '\0' };
+              char opdHex[3] = { p[2], p[3], '\0' };
+              if (isxdigit ((unsigned char)cmdHex[0])
+                  && isxdigit ((unsigned char)cmdHex[1])
+                  && isxdigit ((unsigned char)opdHex[0])
+                  && isxdigit ((unsigned char)opdHex[1]))
                 {
-                  sc_regSet (P, 1);
+                  unsigned cmd = strtoul (cmdHex, NULL, 16);
+                  unsigned opd = strtoul (opdHex, NULL, 16);
+                  if (cmd <= 0x7F && opd <= 0x7F)
+                    {
+                      unsigned raw = (cmd << 7) | opd;
+                      int finalval
+                          = negative ? (int)raw - (1 << 14) : (int)raw;
+                      if (is_mem)
+                        sc_memorySet (address, finalval);
+                      else if (address == ACC_ADDR)
+                        sc_accumulatorSet (finalval);
+                      else
+                        {
+                          sc_icounterSet (finalval);
+                          currentCellIndex = finalval;
+                        }
+                      mt_setbgcolor (BLACK);
+                      mt_setfgcolor (WHITE);
+                      mt_gotoXY (row, col);
+                      if (negative)
+                        putchar ('-');
+                      printf ("%02X%02X", cmd, opd);
+                      fflush (stdout);
+                      sc_regSet (P, 0);
+                      sc_regSet (E, 0);
+                    }
                 }
               else
                 {
-                  unsigned raw = (cmd << 7) | opd;
-                  int finalval;
-                  if (negative)
-                    {
-                      finalval = (int)raw - (1 << 14);
-                    }
-                  else
-                    {
-                      finalval = (int)raw;
-                    }
-
-                  if (is_mem)
-                    {
-                      sc_memorySet (address, finalval);
-                    }
-                  else if (address == ACC_ADDR)
-                    {
-                      sc_accumulatorSet (finalval);
-                    }
-                  else
-                    {
-                      sc_icounterSet (finalval);
-                      currentCellIndex = finalval;
-                    }
-
-                  mt_setbgcolor (BLACK);
-                  mt_setfgcolor (WHITE);
-                  mt_gotoXY (row, col);
-                  if (negative)
-                    putchar ('-');
-                  printf ("%02X%02X", cmd, opd);
-                  fflush (stdout);
-
-                  sc_regSet (P, 0);
-                  sc_regSet (E, 0);
+                  sc_regSet (E, 1);
                 }
             }
         }
     }
 
+  // Restore terminal and clean up display
   tcsetattr (STDIN_FILENO, TCSANOW, &oldt);
   mt_setdefaultcolor ();
+  mt_clrscr ();
   fflush (stdout);
 }
 

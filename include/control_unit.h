@@ -10,5 +10,7 @@ void CU (void);
 int ALU (int command, int operand);
 void IRC (int signum);
 void start_timer (void);
+void stop_timer (void);
+void signal_handler (int signo);
 
 #endif

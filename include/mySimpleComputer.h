@@ -67,6 +67,8 @@ void printCPUcache (void);
 int sc_commandValidate (int command);
 int sc_commandDecode (int value, int *command, int *operand);
 int sc_commandEncode (int command, int operand, int *value);
+void printCommandList (void);
+void printCPUcache (void);
 
 void printAccumulator (void);
 
