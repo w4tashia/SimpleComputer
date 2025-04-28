@@ -132,9 +132,53 @@ ALU (int command, int operand)
           return -1;
         }
       return sc_accumulatorSet (tmp);
-    case 0x30:
-    case 0x31:
-      return 0;
+      case 0x34: // BITWISE AND
+        tmp = a & b;
+        tmp &= 0x7FFF;
+        if (tmp & 0x4000) tmp |= ~0x7FFF;
+        return sc_accumulatorSet(tmp);  
+      case 0x35: // BITWISE OR
+        tmp = a | b;
+        // mt_gotoXY(30,1);
+        // printf("a=%d (0x%04X) b=%d (0x%04X)", a, a & 0xFFFF, b, b & 0xFFFF);
+        tmp &= 0x7FFF;
+        if (tmp & 0x4000) tmp |= ~0x7FFF;
+        return sc_accumulatorSet(tmp);
+    
+    case 0x4B: // ADDC
+{
+    int ptr_addr, addr2, val1, val2, result;
+    
+    int opda, cmda;
+    sc_accumulatorGet(&ptr_addr);
+      
+    sc_commandDecode (ptr_addr, &cmda, &opda);
+
+
+    opda &= 0x7F;
+    
+    if(sc_memoryGet(opda, &val2)) {
+        sc_regSet(E, 1);
+        break;
+    }
+    addr2 &= 0x7F;
+    
+    if(sc_memoryGet(operand, &val1)) {
+        sc_regSet(E, 1);
+        break;
+    }
+    
+    result = val1 + val2;
+    
+    if(result < -16384 || result > 16383) {
+        sc_regSet(P, 1);
+        result = (result < 0) ? -16384 : 16383;
+    }
+    
+    sc_accumulatorSet(result);
+} break;
+      
+    
     default:
       sc_regSet (E, 1);
       return -1;
@@ -156,7 +200,7 @@ CU (void)
   sc_regGet (T, &t_value);
 
   bool jumped = false;
-  bool was_running = t_value;
+  bool was_running = !t_value;
 
   switch (cmd)
     {
@@ -179,6 +223,7 @@ CU (void)
         {
           sc_regSet (T, 1);
           stop_timer ();
+          signal(SIGALRM, SIG_IGN);
         }
       sc_editcurrentcell (opd);
       clearLine (30);
@@ -195,6 +240,7 @@ CU (void)
       printEditableCell ();
       if (was_running)
         {
+          signal(SIGALRM, IRC);
           sc_regSet (T, 0);
           start_timer ();
         }
@@ -241,6 +287,135 @@ CU (void)
         }
       jumped = true;
       break;
+    
+    case 0x47: { // MOVA
+      int dest_addr;
+      int src_value;
+      int opda, cmda;
+      
+      sc_accumulatorGet(&dest_addr);
+      sc_commandDecode (dest_addr, &cmda, &opda);
+      
+      if (dest_addr < 0 || dest_addr >= MEM_SIZE) {
+          sc_regSet(E, 1);
+          break;
+      }
+      
+      if (sc_memoryGet(opd, &src_value) != 0) {
+          sc_regSet(E, 1);
+          break;
+      }
+      
+      if (sc_memorySet(opda, src_value) != 0) {
+          sc_regSet(E, 1);
+      } else{
+          sc_memorySet(opd, 0);
+      }
+      
+      ic = (ic + 1) % MEM_SIZE;
+        } break;
+        
+    case 0x48: { // MOVR
+      int dest_addr;
+      int src_value;
+      int opda, cmda;
+      
+      sc_accumulatorGet(&dest_addr);
+      sc_commandDecode (dest_addr, &cmda, &opda);
+      
+      if (dest_addr < 0 || dest_addr >= MEM_SIZE) {
+          sc_regSet(E, 1);
+          break;
+      }
+      
+      if (sc_memoryGet(opda, &src_value) != 0) {
+          sc_regSet(E, 1);
+          break;
+      }
+      
+      if (sc_memorySet(opd, src_value) != 0) {
+          sc_regSet(E, 1);
+      } else{
+          sc_memorySet(opda, 0);
+      }
+      
+      ic = (ic + 1) % MEM_SIZE;
+        } break;
+
+case 0x45: // RCCL
+{
+    int shift, value;
+    sc_accumulatorGet(&shift);
+    int opda, cmda;
+    sc_commandDecode (shift, &cmda, &opda);
+    opda &= 0xF;
+    
+    if(sc_memoryGet(opd, &value)) {
+        sc_regSet(E, 1);
+        break;
+    }
+
+    value &= 0x7FFF;
+    for(int i = 0; i < opda; i++) {
+        int high_bit = (value >> 14) & 1;
+        value = ((value << 1) & 0x7FFE) | high_bit;
+    }
+    
+    if(value & 0x4000) value |= ~0x7FFF;
+    sc_accumulatorSet(value);
+} break;
+
+case 0x46: // CCR
+{
+    int shift, value;
+    sc_accumulatorGet(&shift);
+    int opda, cmda;
+    sc_commandDecode (shift, &cmda, &opda);
+    opda &= 0xF;
+    
+    if(sc_memoryGet(opd, &value)) {
+        sc_regSet(E, 1);
+        break;
+    }
+    
+    value &= 0x7FFF;
+    for(int i = 0; i < opda; i++) {
+        int low_bit = value & 1;
+        value = (value >> 1) | (low_bit << 14);
+    }
+    
+    if(value & 0x4000) value |= ~0x7FFF;
+    sc_accumulatorSet(value);
+} break;
+
+case 0x4A: // MOVCR
+{
+    int dest_addr;
+    int src_value;
+    int opda, cmda;
+    
+    sc_accumulatorGet(&dest_addr);
+    sc_commandDecode (dest_addr, &cmda, &opda);
+    
+    if (dest_addr < 0 || dest_addr >= MEM_SIZE) {
+        sc_regSet(E, 1);
+        break;
+    }
+    
+    if (sc_memoryGet(opda, &src_value) != 0) {
+        sc_regSet(E, 1);
+        break;
+    }
+    
+    if (sc_memorySet(opd, src_value) != 0) {
+        sc_regSet(E, 1);
+    } else{
+        sc_memorySet(opda, 0);
+    }
+    
+    ic = (ic + 1) % MEM_SIZE;
+    } break;
+
     default:
       if (cmd < 0x50)
         ALU (cmd, opd);

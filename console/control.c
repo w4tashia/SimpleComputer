@@ -87,18 +87,17 @@ sc_editcurrentcell (int address)
   else
     return;
 
+
   tcgetattr (STDIN_FILENO, &oldt);
   newt = oldt;
   newt.c_lflag |= ICANON | ECHO;
   tcsetattr (STDIN_FILENO, TCSANOW, &newt);
 
-  int ch;
-  while ((ch = getchar ()) != '\n' && ch != EOF)
-    {
-    }
+  // Удаляем цикл ожидания Enter
+  tcflush(STDIN_FILENO, TCIFLUSH); // Очищаем буфер ввода
 
   mt_gotoXY (30, 1);
-  printf ("Ожидание ввода");
+  printf ("Введите значение: ");
   fflush (stdout);
 
   mt_gotoXY (row, col);
