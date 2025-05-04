@@ -40,6 +40,8 @@ main (void)
   sc_memorySet (7, -666);
   sc_memorySet (8, 1);
 
+  sc_tickSet(10);
+
   while (1)
     {
       mt_gotoXY (1, 1);
