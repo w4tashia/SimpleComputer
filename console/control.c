@@ -63,7 +63,7 @@ sc_editcurrentcell (int address)
       if (sc_memoryGet (address, (int *)&value) != 0)
         return;
       is_mem = true;
-      row = 3 + (address / MEM_COLS);
+      row = 2 + (address / MEM_COLS);
       col = 2 + (address % MEM_COLS) * 6;
     }
   else if (address == ACC_ADDR)

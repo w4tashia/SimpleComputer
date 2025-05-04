@@ -34,7 +34,7 @@ mt_getch (void)
 void
 printCell (int address, enum colors fg, enum colors bg)
 {
-  int rowOffset = 3 + (address / MEM_COLS);
+  int rowOffset = 2 + (address / MEM_COLS);
   int colOffset = 2 + (address % MEM_COLS) * 6;
 
   mt_gotoXY (rowOffset, colOffset);
@@ -95,7 +95,7 @@ void
 printMemory (void)
 {
   int startX = 1, startY = 1;
-  int width = 75, height = 17;
+  int width = 62, height = 15;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Оперативная память",
           WHITE, BLACK);
@@ -106,7 +106,7 @@ printMemory (void)
 void
 printCounters (void)
 {
-  int startX = 4, startY = 76;
+  int startX = 4, startY = 63;
   int width = 24, height = 3;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Счетчик Команд",
@@ -149,8 +149,8 @@ fromTwosComplement15 (int raw)
 void
 printDecodedCommand (void)
 {
-  int startX = 18, startY = 1;
-  int width = 75, height = 3;
+  int startX = 16, startY = 1;
+  int width = 62, height = 3;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK,
           "Редактируемая ячейка (формат)", WHITE, BLACK);
@@ -161,10 +161,9 @@ printDecodedCommand (void)
   int raw = 0;
   if (sc_memoryGet (currentCellIndex, &raw) == -1)
     {
-      mt_gotoXY (startX + 1, startY + 1);
+      mt_gotoXY (startX + 1, startY + 21);
       mt_setfgcolor (RED);
-      printf ("                          Ошибка чтения ячейки                 "
-              "         ");
+      printf ("Ошибка чтения ячейки");
       mt_setdefaultcolor ();
       return;
     }
@@ -173,18 +172,14 @@ printDecodedCommand (void)
 
   int signed_val = fromTwosComplement15 (raw);
 
-  mt_gotoXY (startX + 1, startY + 2);
+  mt_gotoXY (startX + 1, startY + 1);
 
-  printf ("%-70s", "");
-
-  mt_gotoXY (startX + 1, startY + 2);
-
-  printf (" dec: %+06d  ", signed_val);
-  printf (" |  ");
-  printf ("hex: %04X ", raw);
-  printf (" |  ");
-  printf ("oct: %06o ", raw);
-  printf (" |  ");
+  printf (" dec: %+06d", signed_val);
+  printf (" | ");
+  printf ("hex: %04X", raw);
+  printf (" | ");
+  printf ("oct: %05o", raw);
+  printf (" | ");
   printf ("bin: ");
   for (int i = 14; i >= 0; i--)
     {
@@ -195,7 +190,7 @@ printDecodedCommand (void)
 void
 printEncodedCommand (void)
 {
-  int startX = 4, startY = 100;
+  int startX = 4, startY = 87;
   int width = 24, height = 3;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Команда", WHITE,
@@ -235,12 +230,12 @@ printEncodedCommand (void)
 void
 printEditableCell (void)
 {
-  int boxX = 9;
-  int boxY = 78;
+  int boxX = 8;
+  int boxY = 65;
   int boxWidth = 48;
-  int boxHeight = 14;
+  int boxHeight = 12;
 
-  bc_box (boxX - 2, boxY - 2, boxHeight, boxWidth, MAGENTA, BLACK,
+  bc_box (boxX - 1, boxY - 2, boxHeight, boxWidth, MAGENTA, BLACK,
           "Редактируемая ячейка (увеличенно)", WHITE, BLACK);
 
   int value;
@@ -259,7 +254,7 @@ printEditableCell (void)
       offset += 9;
       bc_printbigchar (bigchars[18], boxX, boxY + offset, RED, BLACK);
 
-      mt_gotoXY (boxX + 10, boxY + 0);
+      mt_gotoXY (boxX + 9, boxY + 0);
       mt_setfgcolor (RED);
       mt_setbgcolor (BLACK);
       printf ("Недопустимый адрес");
@@ -311,7 +306,7 @@ printEditableCell (void)
   offset += 9;
   bc_printbigchar (bigchars[op_low], boxX, boxY + offset, WHITE, BLACK);
 
-  mt_gotoXY (boxX + 10, boxY + 0);
+  mt_gotoXY (boxX + 9, boxY + 0);
   mt_setfgcolor (GREEN);
   mt_setbgcolor (BLACK);
   printf ("Текущая ячейка: +%04X", currentCellIndex);
@@ -321,7 +316,7 @@ printEditableCell (void)
 void
 printFlags (void)
 {
-  int startX = 1, startY = 100;
+  int startX = 1, startY = 87;
   int width = 24, height = 3;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Флаги", WHITE,
@@ -344,7 +339,7 @@ printFlags (void)
 void
 printAccumulator (void)
 {
-  int startX = 1, startY = 76;
+  int startX = 1, startY = 63;
   int width = 24, height = 3;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Аккумулятор", WHITE,
@@ -379,8 +374,8 @@ printAccumulator (void)
 void
 remembercells (void)
 {
-  int startX = 21, startY = 76;
-  int width = 24, height = 7;
+  int startX = 19, startY = 76;
+  int width = 11, height = 7;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "IN--OUT", WHITE,
           BLACK);
@@ -405,7 +400,7 @@ remembercells (void)
       int command = (raw >> 7) & 0x7F;
       int operand = raw & 0x7F;
 
-      mt_gotoXY (startX + 1 + i, startY + 7);
+      mt_gotoXY (startX + 1 + i, startY + 1);
       printf ("%02d> %c%02X%02X", addr, sign, command, operand);
     }
 }
@@ -413,7 +408,7 @@ remembercells (void)
 void
 printCommandList (void)
 {
-  int startX = 21, startY = 100;
+  int startX = 19, startY = 87;
   int width = 24, height = 7;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Клавишы", WHITE,
@@ -437,7 +432,7 @@ printCommandList (void)
 void
 printCPUcache (void)
 {
-  int startX = 21, startY = 1;
+  int startX = 19, startY = 1;
   int width = 75, height = 7;
 
   bc_box (startX, startY, height, width, MAGENTA, BLACK, "Кеш процессора",

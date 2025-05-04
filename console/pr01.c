@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 Modification modArr[MOD_BUFFER_SIZE];
+
 int modCount = 0;
 int modIndex = 0;
 
@@ -30,23 +31,11 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
-  sc_memorySet (0, -1);
-  sc_memorySet (1, 1488);
-  sc_memorySet (2, 16383);
-  sc_memorySet (3, -1488);
-  sc_memorySet (4, 666);
-  sc_memorySet (5, 777);
-  sc_memorySet (6, 111);
-  sc_memorySet (7, -666);
-  sc_memorySet (8, 1);
-
   sc_tickSet(10);
 
   while (1)
     {
       mt_gotoXY (1, 1);
-
-      sc_regGet (T, &t_value);
 
       if (!t_value)
         {

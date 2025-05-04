@@ -186,12 +186,70 @@ ALU (int command, int operand)
       
       sc_accumulatorSet(result);
       break;
+
+      case 0x45: // RCCL
+      {
+          int ic, raw, cmd, opd;
+          sc_icounterGet(&ic);
+          sc_memoryGet(ic, &raw);
+          sc_commandDecode (raw, &cmd, &opd);
+          int shift, value;
+          sc_accumulatorGet(&shift);
+          int opda, cmda;
+          sc_commandDecode (shift, &cmda, &opda);
+          opda &= 0xF;
+          
+          if(sc_memoryGet(opd, &value)) {
+              sc_regSet(E, 1);
+              break;
+          }
+          value &= 0x7FFF;
+  
+          mt_gotoXY(30,1);
+          
+          for(int i = 0; i < opda; i++) {
+              int high_bit = (value >> 14) & 1;
+              value = ((value << 1) & 0x7FFE) | high_bit;
+              printf("%d   %d \n", opda, value);
+          }
+          
+          if(value & 0x4000) value |= ~0x7FFF;
+          sc_accumulatorSet(value);
+      } break;
+  
+      case 0x46: // RCCR
+      {
+          int ic, raw, cmd, opd;
+          sc_icounterGet(&ic);
+          sc_memoryGet(ic, &raw);
+          sc_commandDecode (raw, &cmd, &opd);
+          int shift, value;
+          sc_accumulatorGet(&shift);
+          int opda, cmda;
+          sc_commandDecode (shift, &cmda, &opda);
+          opda &= 0xF;
+          
+          if(sc_memoryGet(opd, &value)) {
+              sc_regSet(E, 1);
+              break;
+          }
+          
+          value &= 0x7FFF;
+          for(int i = 0; i < opda; i++) {
+              int low_bit = value & 1;
+              value = (value >> 1) | (low_bit << 14);
+          }
+          
+          if(value & 0x4000) value |= ~0x7FFF;
+          sc_accumulatorSet(value);
+      } break;
         
       
       default:
         sc_regSet (E, 1);
         return -1;
   }
+  return 0;
 }
 
 void
@@ -355,55 +413,6 @@ CU (void)
       }
       
         } break;
-
-    case 0x45: // RCCL
-    {
-        int shift, value;
-        sc_accumulatorGet(&shift);
-        int opda, cmda;
-        sc_commandDecode (shift, &cmda, &opda);
-        opda &= 0xF;
-        
-        if(sc_memoryGet(opd, &value)) {
-            sc_regSet(E, 1);
-            break;
-        }
-        value &= 0x7FFF;
-
-        mt_gotoXY(30,1);
-        
-        for(int i = 0; i < opda; i++) {
-            int high_bit = (value >> 14) & 1;
-            value = ((value << 1) & 0x7FFE) | high_bit;
-            printf("%d   %d \n", opda, value);
-        }
-        
-        if(value & 0x4000) value |= ~0x7FFF;
-        sc_accumulatorSet(value);
-    } break;
-
-    case 0x46: // RCCR
-    {
-        int shift, value;
-        sc_accumulatorGet(&shift);
-        int opda, cmda;
-        sc_commandDecode (shift, &cmda, &opda);
-        opda &= 0xF;
-        
-        if(sc_memoryGet(opd, &value)) {
-            sc_regSet(E, 1);
-            break;
-        }
-        
-        value &= 0x7FFF;
-        for(int i = 0; i < opda; i++) {
-            int low_bit = value & 1;
-            value = (value >> 1) | (low_bit << 14);
-        }
-        
-        if(value & 0x4000) value |= ~0x7FFF;
-        sc_accumulatorSet(value);
-    } break;
 
     case 0x4A: // MOVCR
     {
