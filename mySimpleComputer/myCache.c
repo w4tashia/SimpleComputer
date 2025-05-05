@@ -1,133 +1,176 @@
-// void printCPUcache(void) {
-//     
-
-//     mt_setfgcolor(YELLOW);
-//     mt_setbgcolor(BLACK);
-
-//     for (int i = 0; i < CACHE_LINES; ++i) {
-//         mt_gotoXY(x + 1 + i, y + 1);
-//         if (cache[i].valid) {
-//             printf("%02d:", cache[i].tag * CACHE_WIDTH);
-//         } else {
-//             printf(" -- :");
-//         }
-//     }
-
-//     for (int off = 0; off < CACHE_WIDTH; ++off) {
-//         for (int i = 0; i < CACHE_LINES; ++i) {
-//             mt_gotoXY(x + 1 + i, y + 8 + off);
-
-//             if (!cache[i].valid) {
-//                 printf("      ");
-//                 continue;
-//             }
-
-//             int value = cache[i].data[off];
-//             if (value == 0) {
-//                 printf("      ");
-//                 continue;
-//             }
-
-//             int is_negative = (value & 0x4000);
-//             char sign = is_negative ? '-' : '+';
-
-//             int raw = value & 0x3FFF;
-
-//             int command = (raw >> 7) & 0x7F;
-//             int operand = raw & 0x7F;
-
-//             if (sc_commandDecode(raw, &command, &operand) == -1) {
-//                 mt_setfgcolor(RED);
-//                 printf("????? ");
-//                 mt_setfgcolor(YELLOW);
-//             } else {
-//                 printf("%c%04X ", sign, raw);
-//             }
-//         }
-//     }
-
-//     mt_setfgcolor(DEFAULT);
-//     mt_setbgcolor(DEFAULT);
-// }
 #include "myCache.h"
 #include "mySimpleComputer.h"
 #include "myBigChars.h"
-#include "myTerm.h"
+#include <stdlib.h>
+#include <time.h>
+#include <stdio.h>
 
-int *cache[CACHE_ROWS];
+#define CACHE_ROWS       5
+#define CACHE_LINE_SIZE 10
 
-// Инициализация кэша
+static int *cache[CACHE_ROWS];
+static int cache_line_indices[CACHE_ROWS];
+static int dirty[CACHE_ROWS];
+static int last_used[CACHE_ROWS];
+static int access_counter = 0;
+
+extern int tick_counter;
+extern int sc_tickGet(int *value);
+extern int sc_tickSet(int value);
+
+static int find_slot_for_replacement() {
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] < 0)
+            return i;
+    }
+    int lru = 0;
+    for (int i = 1; i < CACHE_ROWS; ++i) {
+        if (last_used[i] < last_used[lru])
+            lru = i;
+    }
+    return lru;
+}
+
 void cache_init() {
     srand(time(NULL));
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        cache[i] = calloc(CACHE_LINE_SIZE, sizeof(int));
+        cache_line_indices[i] = -1;
+        dirty[i] = 0;
+        last_used[i] = 0;
+    }
+    access_counter = 0;
+}
 
-    int index;
-    int last_index[CACHE_ROWS] = {0};
-    int index_exist;
+int value_in_cache(int address) {
+    int row = address / CACHE_LINE_SIZE;
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] == row)
+            return 1;
+    }
+    return 0;
+}
 
-    for (int i = 0; i < CACHE_ROWS;) {
-        index_exist = 0;
-        index = rand() % 12;
+int cache_read(int address, int *value) {
+    int ticks;
+    if (sc_tickGet(&ticks) < 0) return -1;
+    if (address < 0 || address >= MEM_SIZE) return -1;
 
-        for (int j = 0; j < CACHE_ROWS; ++j) {
-            if (last_index[j] == index) {
-                index_exist = 1;
-                break;
-            }
+    int row = address / CACHE_LINE_SIZE;
+    int offset = address % CACHE_LINE_SIZE;
+
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] == row) {
+            *value = cache[i][offset];
+            sc_tickSet(ticks + 1);
+            last_used[i] = ++access_counter;
+            return 0;
         }
+    }
 
-        if (index_exist)
-            continue;
+    sc_tickSet(ticks + 10);
+    int rep = find_slot_for_replacement();
 
-        if (sc_get_line(index)) {
-            cache[i] = sc_get_line(index);
-            last_index[i] = index;
-            i++;
+    if (dirty[rep]) {
+        int old_row = cache_line_indices[rep];
+        for (int j = 0; j < CACHE_LINE_SIZE; ++j) {
+            sc_memorySet(old_row * CACHE_LINE_SIZE + j, cache[rep][j]);
+        }
+        dirty[rep] = 0;
+    }
+
+    cache_line_indices[rep] = row;
+    for (int j = 0; j < CACHE_LINE_SIZE; ++j) {
+        sc_memoryGet(row * CACHE_LINE_SIZE + j, &cache[rep][j]);
+    }
+    last_used[rep] = ++access_counter;
+    *value = cache[rep][offset];
+
+    return 0;
+}
+
+int cache_write(int address, int value) {
+    int ticks;
+    if (sc_tickGet(&ticks) < 0) return -1;
+    if (address < 0 || address >= MEM_SIZE) return -1;
+
+    int row = address / CACHE_LINE_SIZE;
+    int offset = address % CACHE_LINE_SIZE;
+
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] == row) {
+            cache[i][offset] = value;
+            dirty[i] = 1;
+            last_used[i] = ++access_counter;
+            sc_tickSet(ticks + 1);
+            return 0;
+        }
+    }
+
+    sc_tickSet(ticks + 10);
+    int rep = find_slot_for_replacement();
+
+    if (dirty[rep]) {
+        int old_row = cache_line_indices[rep];
+        for (int j = 0; j < CACHE_LINE_SIZE; ++j) {
+            sc_memorySet(old_row * CACHE_LINE_SIZE + j, cache[rep][j]);
+        }
+        dirty[rep] = 0;
+    }
+
+    cache_line_indices[rep] = row;
+    for (int j = 0; j < CACHE_LINE_SIZE; ++j) {
+        sc_memoryGet(row * CACHE_LINE_SIZE + j, &cache[rep][j]);
+    }
+
+    cache[rep][offset] = value;
+    dirty[rep] = 1;
+    last_used[rep] = ++access_counter;
+
+    return 0;
+}
+
+void cache_update() {
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] >= 0 && dirty[i]) {
+            int row_addr = cache_line_indices[i] * CACHE_LINE_SIZE;
+            for (int j = 0; j < CACHE_LINE_SIZE; ++j) {
+                sc_memorySet(row_addr + j, cache[i][j]);
+            }
+            dirty[i] = 0;
         }
     }
 }
 
 void printCPUcache(void) {
     int sign, command, operand;
-    int x = 19, y = 1, w = 75, h = 7;
-    bc_box(x, y, h, w, MAGENTA, BLACK, "Кеш процессора", WHITE, BLACK);
+    int x = 19, y = 1, w = 74, h = CACHE_ROWS + 2;
 
+    bc_box(x, y, h, w, MAGENTA, BLACK, "Кэш процессора", WHITE, BLACK);
     mt_setfgcolor(WHITE);
 
     for (int i = 0; i < CACHE_ROWS; ++i) {
-        for (int j = 0; j < CACHE_COLS; ++j) {
-            sc_commandDecode(cache[i][j], &sign, &command, &operand);  // Декодируем команду
+        int row = cache_line_indices[i];
+        int base_addr = (row >= 0) ? row * CACHE_LINE_SIZE : 0;
 
-            mt_gotoXY(x + i + 1, 4 + (j * 6));  // Перемещаем курсор для вывода
-
+        for (int j = 0; j <= CACHE_LINE_SIZE; ++j) {
+            mt_gotoXY(x + 1 + i, y + 4 + j * 6);
             if (j == 0) {
-                printf("%d:", cache[i][j]);  // Печатаем адрес
+                printf("%04X:", base_addr);
+            } else if (row < 0 || cache[i] == NULL) {
+                printf("     ");
             } else {
-                printf("-%02x%02x", command, operand);  // Печатаем значение
+                int val = cache[i][j - 1];
+                if (sc_commandDecode(val, &sign, &command, &operand) < 0) {
+                    printf(" ?????");
+                } else {
+                    printf(" %c%02X%02X", sign ? '-' : '+', command, operand);
+                }
             }
         }
     }
-}
 
+    printf("\n\n\n");
 
-// Проверка наличия значения в кэше
-int value_in_cache(int address) {
-    for (int i = 0; i < CACHE_ROWS; ++i) {
-        // Если адрес совпадает с началом блока кэша
-        if (cache[i][0] == address - (address % 10)) {
-            return 1;  // Значение найдено
-        }
-    }
-    return 0;  // Значение не найдено
-}
-
-// Обновление содержимого кэша
-void cache_update() {
-    for (int i = 0; i < CACHE_ROWS; ++i) {
-        int line = cache[i][0] / 10;  // Индекс строки, определяем по первому значению в блоке
-
-        // Загружаем новую строку для каждой строки кэша
-        if (sc_memoryGet(line * 10, cache[i])) {
-            // Если строка успешно загружена, обновляем кэш
-        }
-    }
+    mt_setdefaultcolor();
 }

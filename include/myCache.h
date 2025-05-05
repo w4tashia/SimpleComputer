@@ -1,14 +1,18 @@
-#pragma once
+#ifndef MYCACHE_H
+#define MYCACHE_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
+#include "mySimpleComputer.h"
 
-#define CACHE_COLS 11
-#define CACHE_ROWS 5
+#define CACHE_ROWS       5
+#define CACHE_LINE_SIZE 10
 
-extern int *cache[CACHE_ROWS];
+extern int cache_cycles;
 
-void cache_init();
-int value_in_cache(int address);
-void cache_update();
+void    cache_init(void);
+int     value_in_cache(int address);
+int     cache_read(int address, int *value);
+int     cache_write(int address, int value);
+void    printCPUcache(void);
+void    cache_update(void);
+
+#endif

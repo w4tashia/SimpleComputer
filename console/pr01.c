@@ -33,7 +33,9 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
-  sc_tickSet(10);
+  cache_init();
+
+  sc_tickSet(0);
 
   while (1)
     {
@@ -47,19 +49,16 @@ main (void)
         {
           rk_mytermregime (0, 0, 1, 0, 1);
         }
-      
-      cache_init();
-
       printMemory ();
       printFlags ();
       printCommandList ();
-      printCPUcache ();
       printDecodedCommand ();
       remembercells ();
       printAccumulator ();
       printEncodedCommand ();
       printCounters ();
       printEditableCell ();
+      printCPUcache ();
 
       if (rk_readkey (&key) == 0)
         {
@@ -167,7 +166,7 @@ main (void)
       usleep (50000);
     }
 
-  mt_gotoXY(30,1);
+    mt_gotoXY(30,1);
 
-  return 0;
+    return 0;
 }

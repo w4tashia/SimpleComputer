@@ -9,6 +9,7 @@
 #include <termios.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include "myCache.h"
 
 extern int currentCellIndex;
 int currentCellIndex = 0;
@@ -34,7 +35,7 @@ void printCell(int address, enum colors fg, enum colors bg) {
     mt_setbgcolor(bg);
 
     int value;
-    if (sc_memoryGet(address, &value) == 0) {
+    if (cache_read(address, &value) == 0) {
         int sign, command, operand;
         if (sc_commandDecode(value, &sign, &command, &operand) == -1) {
             mt_setfgcolor(RED);
@@ -105,7 +106,7 @@ void printDecodedCommand(void) {
     mt_setbgcolor(BLACK);
 
     int raw;
-    if (sc_memoryGet(currentCellIndex, &raw) == -1) {
+    if (cache_read(currentCellIndex, &raw) == -1) {
         mt_gotoXY(startX + 1, startY + 21);
         mt_setfgcolor(RED);
         printf("Ошибка чтения ячейки");
@@ -128,7 +129,7 @@ void printEncodedCommand(void) {
     bc_box(startX, startY, height, width, MAGENTA, BLACK, "Команда", WHITE, BLACK);
 
     int value;
-    if (sc_memoryGet(currentCellIndex, &value) == -1) {
+    if (cache_read(currentCellIndex, &value) == -1) {
         mt_gotoXY(startX + 1, startY + 4);
         mt_setfgcolor(RED);
         mt_setbgcolor(BLACK);
@@ -185,7 +186,7 @@ printEditableCell (void)
       return;
     }
 
-  sc_memoryGet (currentCellIndex, &value);
+    cache_read (currentCellIndex, &value);
 
   int ss;
   int is_negative = value & 0x4000;
@@ -279,10 +280,10 @@ void printAccumulator(void) {
 }
 
 void remembercells(void) {
-    int startX = 19, startY = 76;
-    int width = 11, height = 7;
+    int startX = 19, startY = 75;
+    int width = 12, height = 7;
     bc_box(startX, startY, height, width, MAGENTA, BLACK, "IN--OUT", WHITE, BLACK);
-    mt_gotoXY(startX, startY + 2);
+    mt_gotoXY(startX, startY + 1);
     mt_setfgcolor(YELLOW);
     mt_setbgcolor(BLACK);
 

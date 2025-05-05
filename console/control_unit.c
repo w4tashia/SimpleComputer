@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include "myCache.h"
 
 extern int t_value;
 volatile sig_atomic_t run_mode = 0;
@@ -57,7 +58,7 @@ void IRC(int signum) {
     printMemory();
     printFlags();
     printCommandList();
-    // printCPUcache(); // если не реализовано
+    printCPUcache();
     printDecodedCommand();
     remembercells();
     printAccumulator();
@@ -74,7 +75,7 @@ void IRC(int signum) {
 int ALU(int command, int operand) {
     int a, b, tmp;
     sc_accumulatorGet(&a);
-    sc_memoryGet(operand, &b);
+    cache_read(operand, &b);
     // восстановление знака из 15-битного
     if (b & 0x4000) b |= ~0x7FFF;
 
@@ -82,7 +83,7 @@ int ALU(int command, int operand) {
         case 0x14: // LOAD
             return sc_accumulatorSet(b);
         case 0x15: // STORE
-            return sc_memorySet(operand, a);
+            return cache_write(operand, a);
         case 0x1E: // ADD
             tmp = a + b;
             if (tmp < -16384) { tmp = -16384; sc_regSet(P, 1); }
@@ -122,7 +123,7 @@ int ALU(int command, int operand) {
             sc_accumulatorGet(&ptr_addr);
             sc_commandDecode(ptr_addr, &sign, &cmda, &opda);
             opda &= 0x7F;
-            if (sc_memoryGet(opda, &val2) != 0 || sc_memoryGet(operand, &val1) != 0) {
+            if (cache_read(opda, &val2) != 0 || cache_read(operand, &val1) != 0) {
                 sc_regSet(E, 1);
                 break;
             }
@@ -137,7 +138,7 @@ int ALU(int command, int operand) {
         {
             int ic, raw, cmd, opd, sign;
             sc_icounterGet(&ic);
-            sc_memoryGet(ic, &raw);
+            cache_read(ic, &raw);
             sc_commandDecode (raw, &sign, &cmd, &opd);
             int shift, value;
             sc_accumulatorGet(&shift);
@@ -145,7 +146,7 @@ int ALU(int command, int operand) {
             sc_commandDecode (shift, &signa, &cmda, &opda);
             opda &= 0xF;
             
-            if(sc_memoryGet(opd, &value)) {
+            if(cache_read(opd, &value)) {
                 sc_regSet(E, 1);
                 break;
             }
@@ -167,7 +168,7 @@ int ALU(int command, int operand) {
         {
             int ic, raw, cmd, opd, sign;
             sc_icounterGet(&ic);
-            sc_memoryGet(ic, &raw);
+            cache_read(ic, &raw);
             sc_commandDecode (raw, &sign, &cmd, &opd);
             int shift, value;
             sc_accumulatorGet(&shift);
@@ -175,7 +176,7 @@ int ALU(int command, int operand) {
             sc_commandDecode (shift, &signa,&cmda, &opda);
             opda &= 0xF;
             
-            if(sc_memoryGet(opd, &value)) {
+            if(cache_read(opd, &value)) {
                 sc_regSet(E, 1);
                 break;
             }
@@ -204,7 +205,7 @@ void CU(void) {
 
     int ic, raw, cmd, opd, sign;
     sc_icounterGet(&ic);
-    sc_memoryGet(ic, &raw);
+    cache_read(ic, &raw);
     sc_commandDecode(raw, &sign, &cmd, &opd);
 
     sc_regGet(T, &t_value);
@@ -242,7 +243,7 @@ void CU(void) {
         case 0x0B: { // WRITE
             clearLine(30);
             int acc, sign, cmda, opda;
-            sc_memoryGet(opd, &acc);
+            cache_read(opd, &acc);
             sc_commandDecode(acc, &sign, &cmda, &opda);
 
             mt_gotoXY(30,1);
@@ -285,15 +286,15 @@ void CU(void) {
                 break;
             }
             
-            if (sc_memoryGet(opda, &src_value) != 0) {
+            if (cache_read(opda, &src_value) != 0) {
                 sc_regSet(E, 1);
                 break;
             }
             
-            if (sc_memorySet(opd, src_value) != 0) {
+            if (cache_write(opd, src_value) != 0) {
                 sc_regSet(E, 1);
             } else{
-                sc_memorySet(opda, 0);
+                cache_write(opda, 0);
             }
             
                 } break;
@@ -312,15 +313,15 @@ void CU(void) {
                 break;
             }
             
-            if (sc_memoryGet(opda, &src_value) != 0) {
+            if (cache_read(opda, &src_value) != 0) {
                 sc_regSet(E, 1);
                 break;
             }
             
-            if (sc_memorySet(opd, src_value) != 0) {
+            if (cache_write(opd, src_value) != 0) {
                 sc_regSet(E, 1);
             } else{
-                sc_memorySet(opda, 0);
+                cache_read(opda, 0);
             }
             } break;
         

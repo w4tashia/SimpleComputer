@@ -9,6 +9,7 @@
 #include <string.h>
 #include <termios.h>
 #include <unistd.h>
+#include "myCache.h"
 
 #define ACC_ADDR MEM_SIZE
 #define IC_ADDR (MEM_SIZE + 1)
@@ -60,7 +61,7 @@ sc_editcurrentcell (int address)
 
   if (address < MEM_SIZE)
     {
-      if (sc_memoryGet (address, (int *)&value) != 0)
+      if (cache_read (address, (int *)&value) != 0)
         return;
       is_mem = true;
       row = 2 + (address / MEM_COLS);
@@ -93,8 +94,7 @@ sc_editcurrentcell (int address)
   newt.c_lflag |= ICANON | ECHO;
   tcsetattr (STDIN_FILENO, TCSANOW, &newt);
 
-  // Удаляем цикл ожидания Enter
-  tcflush(STDIN_FILENO, TCIFLUSH); // Очищаем буфер ввода
+  tcflush(STDIN_FILENO, TCIFLUSH);
 
   mt_gotoXY (30, 1);
   printf ("Введите значение: ");
@@ -139,7 +139,7 @@ sc_editcurrentcell (int address)
                       int finalval
                           = negative ? (int)raw - (1 << 14) : (int)raw;
                       if (is_mem)
-                        sc_memorySet (address, finalval);
+                        cache_write (address, finalval);
                       else if (address == ACC_ADDR)
                         sc_accumulatorSet (finalval);
                       else

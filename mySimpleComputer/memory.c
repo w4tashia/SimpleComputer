@@ -1,4 +1,5 @@
 #include "mySimpleComputer.h"
+#include "myCache.h"
 #include <stdio.h>
 
 int memory[MEM_SIZE];
@@ -116,6 +117,9 @@ sc_remembercellsinit (void)
   modIndex = 0;
 }
 
-int* sc_get_line(int index) {
-  return &memory[index];  // Возвращаем указатель на строку памяти
+int* sc_get_line(int row) {
+  if (row < 0 || row * CACHE_LINE_SIZE >= MEM_SIZE) {
+    return NULL;
+  }
+  return &memory[row * CACHE_LINE_SIZE];
 }
