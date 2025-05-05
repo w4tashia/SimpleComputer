@@ -32,6 +32,8 @@ extern Modification modArr[MOD_BUFFER_SIZE];
 extern int modCount;
 extern int modIndex;
 
+void printCPUcache(void);  // Объявление функции
+
 int sc_memoryInit (void);
 int sc_memorySet (int address, int value);
 int sc_memoryGet (int address, int *value);
@@ -65,7 +67,7 @@ void printFlags (void);
 void printCommandList (void);
 void printCPUcache (void);
 int sc_commandValidate (int command);
-int sc_commandDecode (int value, int *command, int *operand);
+int sc_commandDecode (int value, int *sign, int *command, int *operand);
 int sc_commandEncode (int command, int operand, int *value);
 void printCommandList (void);
 void printCPUcache (void);
@@ -77,5 +79,7 @@ void remembercells (void);
 void checkOutputIsTerminal ();
 void checkTerminalSize ();
 void processKeyInput ();
+
+int* sc_get_line(int index);
 
 #endif /* MYSIMPLECOMPUTER_H */

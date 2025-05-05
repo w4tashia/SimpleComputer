@@ -1,11 +1,13 @@
 #include "control.h"
 #include "control_unit.h"
 #include "myReadkey.h"
+#include "myBigChars.h"
 #include "mySimpleComputer.h"
 #include "myTerm.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include "myCache.h"
 
 Modification modArr[MOD_BUFFER_SIZE];
 
@@ -45,6 +47,8 @@ main (void)
         {
           rk_mytermregime (0, 0, 1, 0, 1);
         }
+      
+      cache_init();
 
       printMemory ();
       printFlags ();
@@ -124,6 +128,7 @@ main (void)
                   sc_icounterInit ();
                   sc_regInit ();
                   sc_remembercellsinit ();
+                  cache_init();
                   mt_clrscr ();
                   break;
 
@@ -161,6 +166,8 @@ main (void)
         }
       usleep (50000);
     }
+
+  mt_gotoXY(30,1);
 
   return 0;
 }

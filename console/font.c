@@ -1,4 +1,4 @@
-#include "myBigChars.h"
+#include "../include/myBigChars.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,43 +26,3 @@ int bigchars[FONT_SIZE][2] = { { 0xC3C3C37E, 0x7EC3C3C3 }, // 0
                                { 0x00000000, 0x00000000 }, // space (index 17)
                                { 0x00000000, 0x000000ff }, // - (index 18)
                                { 0x00000000, 0x00000000 } };
-
-void
-write_font ()
-{
-  int fd = open ("font.bin", O_WRONLY | O_CREAT | O_TRUNC, 0666);
-  if (fd < 0)
-    {
-      perror ("open");
-      exit (1);
-    }
-  if (write (fd, bigchars, sizeof (bigchars)) != sizeof (bigchars))
-    {
-      perror ("write");
-      close (fd);
-      exit (1);
-    }
-
-  close (fd);
-  printf ("Шрифт записан в font.bin\n");
-}
-
-void
-load_font ()
-{
-  int fd = open ("font.bin", O_RDONLY);
-  if (fd < 0)
-    {
-      perror ("font.bin");
-      exit (1);
-    }
-  int count;
-  if (bc_bigcharread (fd, (int *)bigchars, FONT_SIZE, &count) != 0
-      || count != FONT_SIZE)
-    {
-      perror ("read font");
-      close (fd);
-      exit (1);
-    }
-  close (fd);
-}

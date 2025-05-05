@@ -1,7 +1,7 @@
 #include "mySimpleComputer.h"
 #include <stdio.h>
 
-static int memory[MEM_SIZE];
+int memory[MEM_SIZE];
 
 int
 sc_memoryInit (void)
@@ -36,8 +36,11 @@ sc_memorySet (int address, int value)
   memory[address] = value;
 
   modArr[modIndex].address = address;
+
   modArr[modIndex].value = value;
+
   modIndex = (modIndex + 1) % MOD_BUFFER_SIZE;
+  
   if (modCount < MOD_BUFFER_SIZE)
     {
       modCount++;
@@ -111,4 +114,8 @@ sc_remembercellsinit (void)
 {
   modCount = 0;
   modIndex = 0;
+}
+
+int* sc_get_line(int index) {
+  return &memory[index];  // Возвращаем указатель на строку памяти
 }
