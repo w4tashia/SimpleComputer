@@ -115,6 +115,8 @@ main (void)
 
                 case KEY_L:
                   loadMemoryFromFile ();
+                  cache_init();
+                  sc_remembercellsinit();
                   break;
 
                 case KEY_S:
@@ -128,6 +130,7 @@ main (void)
                   sc_regInit ();
                   sc_remembercellsinit ();
                   cache_init();
+                  sc_tickSet(0);
                   mt_clrscr ();
                   break;
 

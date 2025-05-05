@@ -174,3 +174,30 @@ void printCPUcache(void) {
 
     mt_setdefaultcolor();
 }
+
+int cache_peek(int address, int *value) {
+    if (address < 0 || address >= MEM_SIZE) return -1;
+
+    int row = address / CACHE_LINE_SIZE;
+    int offset = address % CACHE_LINE_SIZE;
+
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] == row) {
+            *value = cache[i][offset];
+            return 0;
+        }
+    }
+
+    int rep = find_slot_for_replacement();
+    if (dirty[rep]) {
+        int old_row = cache_line_indices[rep];
+        for (int j = 0; j < CACHE_LINE_SIZE; ++j)
+            sc_memorySet(old_row * CACHE_LINE_SIZE + j, cache[rep][j]);
+        dirty[rep] = 0;
+    }
+    cache_line_indices[rep] = row;
+    for (int j = 0; j < CACHE_LINE_SIZE; ++j)
+        sc_memoryGet(row * CACHE_LINE_SIZE + j, &cache[rep][j]);
+    *value = cache[rep][offset];
+    return 0;
+}

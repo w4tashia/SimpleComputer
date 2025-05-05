@@ -35,7 +35,7 @@ void printCell(int address, enum colors fg, enum colors bg) {
     mt_setbgcolor(bg);
 
     int value;
-    if (cache_read(address, &value) == 0) {
+    if (cache_peek(address, &value) == 0) {
         int sign, command, operand;
         if (sc_commandDecode(value, &sign, &command, &operand) == -1) {
             mt_setfgcolor(RED);
@@ -106,7 +106,7 @@ void printDecodedCommand(void) {
     mt_setbgcolor(BLACK);
 
     int raw;
-    if (cache_read(currentCellIndex, &raw) == -1) {
+    if (cache_peek(currentCellIndex, &raw) == -1) {
         mt_gotoXY(startX + 1, startY + 21);
         mt_setfgcolor(RED);
         printf("Ошибка чтения ячейки");
@@ -129,7 +129,7 @@ void printEncodedCommand(void) {
     bc_box(startX, startY, height, width, MAGENTA, BLACK, "Команда", WHITE, BLACK);
 
     int value;
-    if (cache_read(currentCellIndex, &value) == -1) {
+    if (cache_peek(currentCellIndex, &value) == -1) {
         mt_gotoXY(startX + 1, startY + 4);
         mt_setfgcolor(RED);
         mt_setbgcolor(BLACK);
@@ -186,7 +186,7 @@ printEditableCell (void)
       return;
     }
 
-    cache_read (currentCellIndex, &value);
+    cache_peek (currentCellIndex, &value);
 
   int ss;
   int is_negative = value & 0x4000;

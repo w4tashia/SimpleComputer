@@ -61,7 +61,7 @@ sc_editcurrentcell (int address)
 
   if (address < MEM_SIZE)
     {
-      if (cache_read (address, (int *)&value) != 0)
+      if (cache_peek (address, (int *)&value) != 0)
         return;
       is_mem = true;
       row = 2 + (address / MEM_COLS);
