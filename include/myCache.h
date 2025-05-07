@@ -15,5 +15,6 @@ int     cache_write(int address, int value);
 void    printCPUcache(void);
 void    cache_update(void);
 int cache_peek(int address, int *value);
+int cache_poke(int address, int value);
 
 #endif

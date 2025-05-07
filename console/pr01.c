@@ -114,9 +114,19 @@ main (void)
                   break;
 
                 case KEY_L:
-                  loadMemoryFromFile ();
+                  loadMemoryFromFile();
+                  mt_clrscr();
                   cache_init();
-                  sc_remembercellsinit();
+                  printMemory();
+                  printFlags();
+                  printCommandList();
+                  printCPUcache();
+                  printDecodedCommand();
+                  remembercells();
+                  printAccumulator();
+                  printEncodedCommand();
+                  printCounters();
+                  printEditableCell();
                   break;
 
                 case KEY_S:

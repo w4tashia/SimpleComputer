@@ -31,6 +31,14 @@ static int find_slot_for_replacement() {
     return lru;
 }
 
+static void log_modification(int address, int value) {
+    modArr[modIndex].address = address;
+    modArr[modIndex].value   = value;
+    modIndex = (modIndex + 1) % MOD_BUFFER_SIZE;
+    if (modCount < MOD_BUFFER_SIZE) modCount++;
+}
+
+
 void cache_init() {
     srand(time(NULL));
     for (int i = 0; i < CACHE_ROWS; ++i) {
@@ -103,11 +111,13 @@ int cache_write(int address, int value) {
             dirty[i] = 1;
             last_used[i] = ++access_counter;
             sc_tickSet(ticks + 1);
+            log_modification(address, value);
             return 0;
         }
     }
 
     sc_tickSet(ticks + 10);
+    
     int rep = find_slot_for_replacement();
 
     if (dirty[rep]) {
@@ -126,6 +136,7 @@ int cache_write(int address, int value) {
     cache[rep][offset] = value;
     dirty[rep] = 1;
     last_used[rep] = ++access_counter;
+    log_modification(address, value);
 
     return 0;
 }
@@ -199,5 +210,21 @@ int cache_peek(int address, int *value) {
     for (int j = 0; j < CACHE_LINE_SIZE; ++j)
         sc_memoryGet(row * CACHE_LINE_SIZE + j, &cache[rep][j]);
     *value = cache[rep][offset];
+    return 0;
+}
+
+int cache_poke(int address, int value) {
+    if (address < 0 || address >= MEM_SIZE)
+        return -1;
+    if (sc_memorySet(address, value) != 0)
+        return -1;
+    int row = address / CACHE_LINE_SIZE;
+    int offset = address % CACHE_LINE_SIZE;
+    for (int i = 0; i < CACHE_ROWS; ++i) {
+        if (cache_line_indices[i] == row) {
+            cache[i][offset] = value;
+            break;
+        }
+    }
     return 0;
 }

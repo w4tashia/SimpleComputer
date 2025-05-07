@@ -50,145 +50,136 @@ moveCursorRight (void)
     ++currentCellIndex;
 }
 
-void
-sc_editcurrentcell (int address)
-{
+int sc_editcurrentcell(int address, int *out_value) {
   char buf[16];
   struct termios oldt, newt;
   int row, col;
   unsigned value;
   bool is_mem = false;
+  int result = -1;
+  const int MIN_VAL = -(1 << 14);
+  const int MAX_VAL =  (1 << 14) - 1;
 
-  if (address < MEM_SIZE)
-    {
-      if (cache_peek (address, (int *)&value) != 0)
-        return;
+  if (address >= 0 && address < MEM_SIZE) {
+      if (sc_memoryGet(address, (int *)&value) != 0)
+          return -1;
       is_mem = true;
       row = 2 + (address / MEM_COLS);
       col = 2 + (address % MEM_COLS) * 6;
-    }
-  else if (address == ACC_ADDR)
-    {
+  }
+  else if (address == ACC_ADDR) {
       int v;
-      if (sc_accumulatorGet (&v) != 0)
-        return;
+      if (sc_accumulatorGet(&v) != 0) return -1;
       value = (unsigned)v & 0x7FFF;
-      row = 2;
-      col = 82;
-    }
-  else if (address == IC_ADDR)
-    {
+      row = 2; col = 69;
+  }
+  else if (address == IC_ADDR) {
       int v;
-      if (sc_icounterGet (&v) != 0)
-        return;
+      if (sc_icounterGet(&v) != 0) return -1;
       value = (unsigned)v & 0x7FFF;
-      row = 5;
-      col = 92;
-    }
-  else
-    return;
+      row = 5; col = 79;
+  }
+  else {
+      return -1;
+  }
 
-
-  tcgetattr (STDIN_FILENO, &oldt);
+  tcgetattr(STDIN_FILENO, &oldt);
   newt = oldt;
-  newt.c_lflag |= ICANON | ECHO;
-  tcsetattr (STDIN_FILENO, TCSANOW, &newt);
-
+  newt.c_lflag |= (ICANON | ECHO);
+  tcsetattr(STDIN_FILENO, TCSANOW, &newt);
   tcflush(STDIN_FILENO, TCIFLUSH);
 
-  mt_gotoXY (30, 1);
-  printf ("Введите значение: ");
-  fflush (stdout);
+  mt_gotoXY(27, 1);
+  printf("Введите значение: ");
+  fflush(stdout);
 
-  mt_gotoXY (row, col);
-  mt_setbgcolor (WHITE);
-  mt_setfgcolor (BLACK);
-  printf ("     ");
-  mt_gotoXY (row, col);
-  fflush (stdout);
+  mt_gotoXY(row, col);
+  mt_setbgcolor(WHITE);
+  mt_setfgcolor(BLACK);
+  printf("     ");
+  mt_gotoXY(row, col);
+  fflush(stdout);
 
-  if (fgets (buf, sizeof (buf), stdin))
-    {
-      size_t len = strlen (buf);
-      if (len && buf[len - 1] == '\n')
-        buf[--len] = '\0';
-
-      if (len > 0)
-        {
+  if (fgets(buf, sizeof(buf), stdin)) {
+      size_t len = strlen(buf);
+      if (len && buf[len-1] == '\n') buf[--len] = '\0';
+      if (len > 0) {
           char *p = buf;
           bool negative = false;
-          if (*p == '+' || *p == '-')
-            {
+          if (*p == '+' || *p == '-') {
               negative = (*p == '-');
               p++;
-            }
-          if (strlen (p) == 4)
-            {
-              char cmdHex[3] = { p[0], p[1], '\0' };
-              char opdHex[3] = { p[2], p[3], '\0' };
-              if (isxdigit ((unsigned char)cmdHex[0])
-                  && isxdigit ((unsigned char)cmdHex[1])
-                  && isxdigit ((unsigned char)opdHex[0])
-                  && isxdigit ((unsigned char)opdHex[1]))
-                {
-                  unsigned cmd = strtoul (cmdHex, NULL, 16);
-                  unsigned opd = strtoul (opdHex, NULL, 16);
-                  if (cmd <= 0x7F && opd <= 0x7F)
-                    {
-                      unsigned raw = (cmd << 7) | opd;
-                      int finalval
-                          = negative ? (int)raw - (1 << 14) : (int)raw;
-                      if (is_mem)
-                        cache_write (address, finalval);
-                      else if (address == ACC_ADDR)
-                        sc_accumulatorSet (finalval);
-                      else
-                        {
-                          sc_icounterSet (finalval);
-                          currentCellIndex = finalval;
-                        }
-                      mt_setbgcolor (BLACK);
-                      mt_setfgcolor (WHITE);
-                      mt_gotoXY (row, col);
-                      if (negative)
-                        putchar ('-');
-                      printf ("%02X%02X", cmd, opd);
-                      fflush (stdout);
-                      sc_regSet (P, 0);
-                      sc_regSet (E, 0);
-                    }
-                }
-              else
-                {
-                  sc_regSet (E, 1);
-                }
-            }
-        }
-    }
+          }
+          if (strlen(p) == 4) {
+              char cmdHex[3] = {p[0], p[1], '\0'};
+              char opdHex[3] = {p[2], p[3], '\0'};
+              if (isxdigit(cmdHex[0]) && isxdigit(cmdHex[1]) &&
+                  isxdigit(opdHex[0]) && isxdigit(opdHex[1])) {
+                  unsigned cmd = strtoul(cmdHex, NULL, 16) & 0x7F;
+                  unsigned opd = strtoul(opdHex, NULL, 16) & 0x7F;
+                  unsigned raw = (cmd << 7) | opd;
+                  int finalval = negative
+                      ? (int)raw - (1 << 14)
+                      : (int)raw;
+                  if (finalval >= MIN_VAL && finalval <= MAX_VAL) {
+                      if (is_mem) {
+                          *out_value = finalval;
+                      }
+                      else if (address == ACC_ADDR) {
+                          sc_accumulatorSet(finalval);
+                      }
+                      else {
+                          sc_icounterSet(finalval);
+                      }
+                      mt_setbgcolor(BLACK);
+                      mt_setfgcolor(WHITE);
+                      mt_gotoXY(row, col);
+                      if (negative) putchar('-');
+                      printf("%02X%02X", cmd, opd);
+                      fflush(stdout);
+                      sc_regSet(P, 0);
+                      sc_regSet(E, 0);
+                      result = 0;
+                  } else {
+                      sc_regSet(E, 1);
+                  }
+              } else {
+                  sc_regSet(E, 1);
+              }
+          }
+      }
+  }
 
-  // Restore terminal and clean up display
-  tcsetattr (STDIN_FILENO, TCSANOW, &oldt);
-  mt_setdefaultcolor ();
-  mt_clrscr ();
-  fflush (stdout);
+  tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+  mt_setdefaultcolor();
+  mt_clrscr();
+  fflush(stdout);
+
+  return result;
 }
+
+
 
 void
 enterEditMode (void)
 {
-  sc_editcurrentcell (currentCellIndex);
+  int trash; 
+  sc_editcurrentcell (currentCellIndex, &trash);
+  cache_poke(currentCellIndex, trash);
 }
 
 void
 editAccumulator (void)
 {
-  sc_editcurrentcell (ACC_ADDR);
+  int trash;
+  sc_editcurrentcell (ACC_ADDR, &trash);
 }
 
 void
 editInstructionCounter (void)
 {
-  sc_editcurrentcell (IC_ADDR);
+  int trash;
+  sc_editcurrentcell (IC_ADDR, &trash);
 }
 
 void
@@ -196,7 +187,7 @@ loadMemoryFromFile (void)
 {
   char filename[128];
   rk_mytermrestore ();
-  mt_gotoXY (30, 1);
+  mt_gotoXY(27,1);
   printf ("Load file: ");
   fflush (stdout);
 
@@ -214,7 +205,7 @@ saveMemoryToFile (void)
   char filename[128];
 
   rk_mytermrestore ();
-  mt_gotoXY (30, 1);
+  mt_gotoXY(27,1);
   printf ("Save file: ");
   fflush (stdout);
 

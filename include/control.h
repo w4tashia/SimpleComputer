@@ -19,6 +19,6 @@ void editInstructionCounter (void);
 void loadMemoryFromFile (void);
 void saveMemoryToFile (void);
 
-void sc_editcurrentcell (int address);
+int sc_editcurrentcell(int address, int *out_value);
 
 #endif

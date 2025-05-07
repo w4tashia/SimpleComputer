@@ -5,3 +5,5 @@
 *.o
 *.a
 .gitignore
+*.sb
+*.sa

@@ -76,7 +76,6 @@ int ALU(int command, int operand) {
     int a, b, tmp;
     sc_accumulatorGet(&a);
     cache_read(operand, &b);
-    // восстановление знака из 15-битного
     if (b & 0x4000) b |= ~0x7FFF;
 
     switch (command) {
@@ -152,7 +151,7 @@ int ALU(int command, int operand) {
             }
             // value &= 0x7FFF;
 
-            mt_gotoXY(30,1);
+            mt_gotoXY(27,1);
             
             for(int i = 0; i < opda; i++) {
                 int high_bit = (value >> 14) & 1;
@@ -205,7 +204,7 @@ void CU(void) {
 
     int ic, raw, cmd, opd, sign;
     sc_icounterGet(&ic);
-    cache_read(ic, &raw);
+    cache_peek(ic, &raw);
     sc_commandDecode(raw, &sign, &cmd, &opd);
 
     sc_regGet(T, &t_value);
@@ -217,36 +216,45 @@ void CU(void) {
             mt_clrscr();
             break;
         case 0x01: // CPUINFO
-            clearLine(30);
-            clearLine(31);
-            mt_gotoXY(30,1); printf("Рубцов Р. К. ИА331");
-            mt_gotoXY(31,1); printf("Любимов К. А. ИА331");
+            clearLine(27);
+            clearLine(28);
+            mt_gotoXY(27,1); printf("Рубцов Р. К. ИА331");
+            mt_gotoXY(28,1); printf("Любимов К. А. ИА331");
             fflush(stdout);
             break;
-        case 0x0A: // READ
+        case 0x0A: { // READ
+            int newval;
+        
             if (was_running) {
                 sc_regSet(T, 1);
                 stop_timer();
                 signal(SIGALRM, SIG_IGN);
             }
-            sc_editcurrentcell(opd);
-            clearLine(30);
-            printMemory(); printFlags(); printCommandList(); printCPUcache();
-            printDecodedCommand(); remembercells(); printAccumulator();
-            printEncodedCommand(); printCounters(); printEditableCell();
+        
+            clearLine(27);
+        
             if (was_running) {
                 signal(SIGALRM, IRC);
                 sc_regSet(T, 0);
                 start_timer();
             }
+            if (sc_editcurrentcell(opd, &newval) == 0)
+                cache_write(opd, newval);
+        
+            printMemory();   printFlags();      printCommandList();
+            printCPUcache(); printDecodedCommand(); remembercells();
+            printAccumulator(); printEncodedCommand(); printCounters();
+            printEditableCell();
             break;
+        }
+            
         case 0x0B: { // WRITE
-            clearLine(30);
+            clearLine(27);
             int acc, sign, cmda, opda;
             cache_read(opd, &acc);
             sc_commandDecode(acc, &sign, &cmda, &opda);
 
-            mt_gotoXY(30,1);
+            mt_gotoXY(27,1);
             printf("Значение ячейки [%02X] = %c%02X%02X", opd, sign ? '-' : '+', cmda, opda);
             fflush(stdout);
         } break;
@@ -300,7 +308,6 @@ void CU(void) {
                 } break;
         
         case 0x4A: // MOVCR
-        {
             int dest_addr;
             int src_value;
             int opda, cmda, signa;
@@ -321,12 +328,9 @@ void CU(void) {
             if (cache_write(opd, src_value) != 0) {
                 sc_regSet(E, 1);
             } else{
-                cache_read(opda, 0);
+                cache_write(opda, 0);
             }
-            } break;
-        
-          
-        
+            break;
 
         default:
             if (cmd < 0x50) {
