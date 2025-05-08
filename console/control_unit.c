@@ -281,32 +281,6 @@ void CU(void) {
             sc_regGet(T, &t_value);
             if (!t_value) { stop_timer(); sc_regSet(T, 1); jumped = true;}
             break;
-        case 0x48: { // MOVR
-            int dest_addr;
-            int src_value;
-            int opda, cmda, signa;
-            
-            sc_accumulatorGet(&dest_addr);
-            sc_commandDecode (dest_addr, &signa, &cmda, &opda);
-            
-            if (dest_addr < 0 || dest_addr >= MEM_SIZE) {
-                sc_regSet(E, 1);
-                break;
-            }
-            
-            if (cache_read(opda, &src_value) != 0) {
-                sc_regSet(E, 1);
-                break;
-            }
-            
-            if (cache_write(opd, src_value) != 0) {
-                sc_regSet(E, 1);
-            } else{
-                cache_write(opda, 0);
-            }
-            
-                } break;
-        
         case 0x4A: // MOVCR
             int dest_addr;
             int src_value;

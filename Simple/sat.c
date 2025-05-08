@@ -22,8 +22,6 @@ int opcode_of(const char *mn) {
     if (strcmp(mn, "HALT") == 0) return 0x2B;
     if (strcmp(mn, "AND") == 0) return 0x34;
     if (strcmp(mn, "OR") == 0) return 0x35;
-    if (strcmp(mn, "MOVA") == 0) return 0x47;
-    if (strcmp(mn, "MOVR") == 0) return 0x48;
     if (strcmp(mn, "RCCL") == 0) return 0x45;
     if (strcmp(mn, "RCCR") == 0) return 0x46;
     if (strcmp(mn, "MOVСR") == 0) return 0x4A;

@@ -5,7 +5,7 @@
 #include <strings.h>
 #include <ctype.h>
 
-#define MAX_LINES 256
+#define MAX_LINES 128
 #define MAX_VARS  26
 
 typedef struct {
@@ -15,18 +15,42 @@ typedef struct {
 
 static BasicLine program[MAX_LINES];
 static int       prog_cnt = 0;
-
-static int var_addr[MAX_VARS] = {
-    [0 ... 25] = -1
-};
-
+static int var_addr[MAX_VARS] = { [0 ... 25] = -1 };
 static int var_cnt = 0;
-
 static int basic2pc[MAX_LINES];
 
 static int var_index(char v) {
-    if (v < 'A' || v > 'Z') return -1;
-    return v - 'A';
+    return (v >= 'A' && v <= 'Z') ? v - 'A' : -1;
+}
+
+// Симуляция генерации: возвращает, сколько инструкций сгенерируется и
+// заполняет basic2pc[i] = pc по факту.
+static void first_pass(void) {
+    int pc = 0;
+    for (int i = 0; i < prog_cnt; i++) {
+        basic2pc[i] = pc;
+        char *cmd = program[i].text;
+        char dest, v1, oper, v2;
+        int target;
+        if (sscanf(cmd, "INPUT %c", &dest) == 1 ||
+            sscanf(cmd, "PRINT %c", &dest) == 1 ||
+            sscanf(cmd, "OUTPUT %c", &dest) == 1 ||
+            sscanf(cmd, "GOTO %d", &target) == 1 ||
+            strncasecmp(cmd, "END", 3) == 0) {
+            pc += 1;
+        }
+        else if (strncasecmp(cmd, "IF", 2) == 0) {
+            pc += 2;
+        }
+        else if (sscanf(cmd, "LET %c = %c %c %c", &dest, &v1, &oper, &v2) == 4) {
+            // LOAD, OP, STORE
+            pc += 3;
+        }
+        else {
+            fprintf(stderr, "Unknown cmd in first_pass: %s\n", cmd);
+            exit(1);
+        }
+    }
 }
 
 static void load_basic(const char *fname) {
@@ -37,29 +61,20 @@ static void load_basic(const char *fname) {
         char *p = buf;
         while (*p && isspace((unsigned char)*p)) p++;
         if (!*p || *p == '\n') continue;
-
         char *q = p;
         int lineno = strtol(p, &p, 10);
-        if (p == q) {
-            continue;
-        }
-
+        if (p == q) continue;
         while (*p && isspace((unsigned char)*p)) p++;
         if (strncasecmp(p, "REM", 3) == 0) continue;
-
         program[prog_cnt].lineno = lineno;
         program[prog_cnt].text = strdup(p);
-        char *t = program[prog_cnt].text;
-        size_t L = strlen(t);
-        while (L > 0 && isspace((unsigned char)t[L-1])) {
-            t[--L] = '\0';
-        }
-
+        size_t L = strlen(program[prog_cnt].text);
+        while (L && isspace((unsigned char)program[prog_cnt].text[L-1]))
+            program[prog_cnt].text[--L] = '\0';
         prog_cnt++;
     }
     fclose(f);
 }
-
 
 static int find_label(int lineno) {
     for (int i = 0; i < prog_cnt; i++)
@@ -67,74 +82,34 @@ static int find_label(int lineno) {
     return -1;
 }
 
-static int compute_pc_end(void) {
-    int pc = 0;
-    for (int i = 0; i < prog_cnt; i++) {
-        basic2pc[i] = pc;
-        char *cmd = program[i].text;
-        if (strncasecmp(cmd, "INPUT", 5) == 0 ||
-            strncasecmp(cmd, "OUTPUT", 6) == 0 ||
-            strncasecmp(cmd, "PRINT", 5) == 0 ||
-            strncasecmp(cmd, "GOTO", 4) == 0 ||
-            strncasecmp(cmd, "END", 3) == 0) {
-            pc += 1;
-        }
-        else if (strncasecmp(cmd, "IF", 2) == 0) {
-            pc += 2;
-        }
-        else if (strncasecmp(cmd, "LET", 3) == 0) {
-            pc += 3;
-        }
-        else {
-            fprintf(stderr, "Неизвестная команда BASIC на строке %d: %s",
-                    program[i].lineno, cmd);
-            exit(1);
-        }
-    }
-    return pc;
-}
-
 static int alloc_var(char v) {
     int idx = var_index(v);
-    if (idx < 0) {
-        fprintf(stderr, "Неверная переменная '%c'\n", v);
-        exit(1);
-    }
-    if (var_addr[idx] == -1) {
-        var_addr[idx] = prog_cnt + var_cnt;
-        var_cnt++;
-    }
+    if (idx < 0) { fprintf(stderr, "Invalid var '%c'\n", v); exit(1); }
+    if (var_addr[idx] == -1) var_addr[idx] = var_cnt++;
     return var_addr[idx];
 }
 
 static void emit_sa(void) {
-    int pc = compute_pc_end();
-
-    int var_start = pc;
-    for (int v = 0; v < MAX_VARS; v++) {
-        if (var_addr[v] == -1) {
-            var_addr[v] = var_start++;
-        }
-    }
-
-    int halt_addr = pc-1;
-
-    pc = 0;
+    // 1. Подсчёт адресов команд (pc для каждой строки)
+    first_pass();
+    // 2. Выделение адресов для переменных
+    int total_pc = basic2pc[prog_cnt-1] + 1; // после последней команды
+    for (int v = 0; v < MAX_VARS; v++)
+        if (var_addr[v] == -1) var_addr[v] = total_pc++;
+    // 3. Генерация кода
+    int pc = 0;
     for (int i = 0; i < prog_cnt; i++) {
         char *cmd = program[i].text;
         char dest, v1, oper, v2;
         int target;
-
         if (sscanf(cmd, "INPUT %c", &dest) == 1) {
             int a = alloc_var(dest);
             printf("%02X READ %02X\n", pc++, a);
-        }
-        else if (sscanf(cmd, "PRINT %c", &dest) == 1 ||
-                 sscanf(cmd, "OUTPUT %c", &dest) == 1) {
+        } else if (sscanf(cmd, "PRINT %c", &dest) == 1 ||
+                   sscanf(cmd, "OUTPUT %c", &dest) == 1) {
             int a = alloc_var(dest);
             printf("%02X WRITE %02X\n", pc++, a);
-        }
-        else if (sscanf(cmd, "LET %c = %c %c %c", &dest, &v1, &oper, &v2) == 4) {
+        } else if (sscanf(cmd, "LET %c = %c %c %c", &dest, &v1, &oper, &v2) == 4) {
             int a1 = alloc_var(v1);
             int a2 = alloc_var(v2);
             int ad = alloc_var(dest);
@@ -148,58 +123,31 @@ static void emit_sa(void) {
                 case '|': printf("%02X OR %02X\n", pc++, a2); break;
                 case '<': printf("%02X RCCL %02X\n", pc++, a2); break;
                 case '>': printf("%02X RССК %02X\n", pc++, a2); break;
-                default:
-                    fprintf(stderr, "Неизвестный оператор %c\n", oper);
-                    exit(1);
             }
             printf("%02X STORE %02X\n", pc++, ad);
-        }
-        else if (sscanf(cmd, "IF %c = 0 GOTO %d", &v1, &target) == 2) {
+        } else if (sscanf(cmd, "IF %c = 0 GOTO %d", &v1, &target) == 2) {
             int a = alloc_var(v1);
             int lbl = find_label(target);
-            if (lbl < 0) {
-                fprintf(stderr, "Неизвестная метка %d\n", target);
-                exit(1);
-            }
             printf("%02X LOAD %02X\n", pc++, a);
             printf("%02X JZ %02X\n", pc++, basic2pc[lbl]);
-        }
-        else if (sscanf(cmd, "IF %c < 0 GOTO %d", &v1, &target) == 2) {
+        } else if (sscanf(cmd, "IF %c < 0 GOTO %d", &v1, &target) == 2) {
             int a = alloc_var(v1);
             int lbl = find_label(target);
-            if (lbl < 0) {
-                fprintf(stderr, "Неизвестная метка %d\n", target);
-                exit(1);
-            }
             printf("%02X LOAD %02X\n", pc++, a);
             printf("%02X JNEG %02X\n", pc++, basic2pc[lbl]);
-        }
-        else if (sscanf(cmd, "GOTO %d", &target) == 1) {
+        } else if (sscanf(cmd, "GOTO %d", &target) == 1) {
             int lbl = find_label(target);
-            if (lbl < 0) {
-                fprintf(stderr, "Неизвестная метка %d\n", target);
-                exit(1);
-            }
             printf("%02X JUMP %02X\n", pc++, basic2pc[lbl]);
-        }
-        else if (strncasecmp(cmd, "END", 3) == 0) {
-            printf("%02X HALT 00\n", halt_addr);
-        }
-        else {
-            fprintf(stderr, "Неизвестная команда: %s\n", cmd);
-            exit(1);
+        } else if (strncasecmp(cmd, "END", 3) == 0) {
+            // HALT используется как обычная команда, pc уже указывает на нужное место
+            printf("%02X HALT 00\n", pc++);
         }
     }
 }
 
-
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        fprintf(stderr, "Usage: sbc program.sb > program.sa\n");
-        return 1;
-    }
+    if (argc != 2) { fprintf(stderr, "Usage: sbc program.sb > program.sa\n"); return 1; }
     load_basic(argv[1]);
-    compute_pc_end();
     emit_sa();
     return 0;
 }
