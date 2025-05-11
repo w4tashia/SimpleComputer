@@ -23,8 +23,6 @@ static int var_index(char v) {
     return (v >= 'A' && v <= 'Z') ? v - 'A' : -1;
 }
 
-// Симуляция генерации: возвращает, сколько инструкций сгенерируется и
-// заполняет basic2pc[i] = pc по факту.
 static void first_pass(void) {
     int pc = 0;
     for (int i = 0; i < prog_cnt; i++) {
@@ -43,7 +41,6 @@ static void first_pass(void) {
             pc += 2;
         }
         else if (sscanf(cmd, "LET %c = %c %c %c", &dest, &v1, &oper, &v2) == 4) {
-            // LOAD, OP, STORE
             pc += 3;
         }
         else {
@@ -90,13 +87,10 @@ static int alloc_var(char v) {
 }
 
 static void emit_sa(void) {
-    // 1. Подсчёт адресов команд (pc для каждой строки)
     first_pass();
-    // 2. Выделение адресов для переменных
     int total_pc = basic2pc[prog_cnt-1] + 1; // после последней команды
     for (int v = 0; v < MAX_VARS; v++)
         if (var_addr[v] == -1) var_addr[v] = total_pc++;
-    // 3. Генерация кода
     int pc = 0;
     for (int i = 0; i < prog_cnt; i++) {
         char *cmd = program[i].text;
@@ -139,7 +133,6 @@ static void emit_sa(void) {
             int lbl = find_label(target);
             printf("%02X JUMP %02X\n", pc++, basic2pc[lbl]);
         } else if (strncasecmp(cmd, "END", 3) == 0) {
-            // HALT используется как обычная команда, pc уже указывает на нужное место
             printf("%02X HALT 00\n", pc++);
         }
     }
