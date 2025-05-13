@@ -1,5 +1,5 @@
-#include "mySimpleComputer.h"
 #include "myCache.h"
+#include "mySimpleComputer.h"
 #include <stdio.h>
 
 int memory[MEM_SIZE];
@@ -41,7 +41,7 @@ sc_memorySet (int address, int value)
   modArr[modIndex].value = value;
 
   modIndex = (modIndex + 1) % MOD_BUFFER_SIZE;
-  
+
   if (modCount < MOD_BUFFER_SIZE)
     {
       modCount++;
@@ -117,9 +117,12 @@ sc_remembercellsinit (void)
   modIndex = 0;
 }
 
-int* sc_get_line(int row) {
-  if (row < 0 || row * CACHE_LINE_SIZE >= MEM_SIZE) {
-    return NULL;
-  }
+int *
+sc_get_line (int row)
+{
+  if (row < 0 || row * CACHE_LINE_SIZE >= MEM_SIZE)
+    {
+      return NULL;
+    }
   return &memory[row * CACHE_LINE_SIZE];
 }

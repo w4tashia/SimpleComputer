@@ -52,10 +52,11 @@ sc_icounterGet (int *value)
 int
 sc_icounterSet (int value)
 {
-  if (value < 0 || value >= MEM_SIZE){
-    return -1;
-  }
-  
+  if (value < 0 || value >= MEM_SIZE)
+    {
+      return -1;
+    }
+
   icounter = value;
   currentCellIndex = value;
   return 0;

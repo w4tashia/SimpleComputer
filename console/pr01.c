@@ -1,13 +1,13 @@
 #include "control.h"
 #include "control_unit.h"
-#include "myReadkey.h"
 #include "myBigChars.h"
+#include "myCache.h"
+#include "myReadkey.h"
 #include "mySimpleComputer.h"
 #include "myTerm.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "myCache.h"
 
 Modification modArr[MOD_BUFFER_SIZE];
 
@@ -33,11 +33,11 @@ main (void)
   sc_icounterInit ();
   sc_regInit ();
 
-  cache_init();
+  cache_init ();
 
-  sc_tickSet(0);
+  sc_tickSet (0);
 
-  cache_write(1000, 12);
+  cache_write (1000, 12);
 
   while (1)
     {
@@ -116,19 +116,19 @@ main (void)
                   break;
 
                 case KEY_L:
-                  loadMemoryFromFile();
-                  mt_clrscr();
-                  cache_init();
-                  printMemory();
-                  printFlags();
-                  printCommandList();
-                  printCPUcache();
-                  printDecodedCommand();
-                  remembercells();
-                  printAccumulator();
-                  printEncodedCommand();
-                  printCounters();
-                  printEditableCell();
+                  loadMemoryFromFile ();
+                  mt_clrscr ();
+                  cache_init ();
+                  printMemory ();
+                  printFlags ();
+                  printCommandList ();
+                  printCPUcache ();
+                  printDecodedCommand ();
+                  remembercells ();
+                  printAccumulator ();
+                  printEncodedCommand ();
+                  printCounters ();
+                  printEditableCell ();
                   break;
 
                 case KEY_S:
@@ -141,8 +141,8 @@ main (void)
                   sc_icounterInit ();
                   sc_regInit ();
                   sc_remembercellsinit ();
-                  cache_init();
-                  sc_tickSet(0);
+                  cache_init ();
+                  sc_tickSet (0);
                   mt_clrscr ();
                   break;
 
@@ -181,7 +181,7 @@ main (void)
       usleep (50000);
     }
 
-    mt_gotoXY(30,1);
+  mt_gotoXY (30, 1);
 
-    return 0;
+  return 0;
 }

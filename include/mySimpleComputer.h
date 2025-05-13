@@ -32,7 +32,7 @@ extern Modification modArr[MOD_BUFFER_SIZE];
 extern int modCount;
 extern int modIndex;
 
-void printCPUcache(void);  // Объявление функции
+void printCPUcache (void); // Объявление функции
 
 int sc_memoryInit (void);
 int sc_memorySet (int address, int value);
@@ -80,6 +80,6 @@ void checkOutputIsTerminal ();
 void checkTerminalSize ();
 void processKeyInput ();
 
-int* sc_get_line(int index);
+int *sc_get_line (int index);
 
 #endif /* MYSIMPLECOMPUTER_H */
