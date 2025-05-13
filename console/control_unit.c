@@ -204,7 +204,7 @@ void CU(void) {
 
     int ic, raw, cmd, opd, sign;
     sc_icounterGet(&ic);
-    cache_peek(ic, &raw);
+    cache_read(ic, &raw);
     sc_commandDecode(raw, &sign, &cmd, &opd);
 
     sc_regGet(T, &t_value);

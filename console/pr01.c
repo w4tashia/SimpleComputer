@@ -37,6 +37,8 @@ main (void)
 
   sc_tickSet(0);
 
+  cache_write(1000, 12);
+
   while (1)
     {
       mt_gotoXY (1, 1);
