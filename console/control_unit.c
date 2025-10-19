@@ -178,8 +178,7 @@ ALU (int command, int operand)
           sc_accumulatorGet (&ptr_addr);
           sc_commandDecode (ptr_addr, &sign, &cmda, &opda);
           opda &= 0x7F;
-          if (cache_read (opda, &val2) != 0
-              || cache_read (operand, &val1) != 0)
+          if (cache_read (opda, &val2) != 0 || cache_read (operand, &val1) != 0)
             {
               sc_regSet (E, 1);
               break;

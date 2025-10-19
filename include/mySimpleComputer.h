@@ -53,8 +53,7 @@ int sc_tickSet (int value);
 void sc_remembercellsinit (void);
 
 int mt_getch (void);
-void drawBox (int startX, int startY, int width, int height,
-              const char *title);
+void drawBox (int startX, int startY, int width, int height, const char *title);
 void printCell (int address, enum colors fg, enum colors bg);
 void printCells (void);
 void printMemory (void);

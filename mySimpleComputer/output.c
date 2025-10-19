@@ -279,8 +279,7 @@ printFlags (void)
 {
   int startX = 1, startY = 87;
   int width = 24, height = 3;
-  bc_box (startX, startY, height, width, MAGENTA, BLACK, "Флаги", WHITE,
-          BLACK);
+  bc_box (startX, startY, height, width, MAGENTA, BLACK, "Флаги", WHITE, BLACK);
   mt_gotoXY (startX + 1, startY + 4);
   mt_setfgcolor (YELLOW);
   mt_setbgcolor (BLACK);
